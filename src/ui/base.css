@@ -1,0 +1,19 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #000;
+}
+.plate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #fff;
+}
+
+.plate img,
+img.px {
+  image-rendering: pixelated;
+  display: block;
+}

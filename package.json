@@ -1,0 +1,16 @@
+{
+  "name": "flowey-mv-source",
+  "version": "1.0.0",
+  "description": "六魂花战 MV 的 WebGL 2 渲染器与场景源码",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "start": "node bin/render.js still",
+    "scenes": "node bin/render.js scenes",
+    "still": "node bin/render.js still",
+    "clip": "node bin/render.js clip",
+    "test": "node --test"
+  }
+}
