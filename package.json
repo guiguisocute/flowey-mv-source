@@ -11,6 +11,7 @@
     "scenes": "node bin/render.js scenes",
     "still": "node bin/render.js still",
     "clip": "node bin/render.js clip",
-    "test": "node --test"
+    "test": "node --test test/film.test.js",
+    "test:frames": "node --test test/frames.js"
   }
 }
