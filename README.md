@@ -54,7 +54,9 @@ npm run clip -- --from 83 --to 85 --audio media/mix.wav
 - [舞台](src/engine/stage.js)与[着色器](src/engine/shaders.js)负责镜头、景深、曝光和后期处理。[画面组件](src/ui/)组合角色、粒子和界面。
 - [素材](src/assets/)包含图像与点阵数据，[场景数据](src/data/)包含图集坐标、运动轨迹和模型参数。
 
-运行 `npm test` 检查场景连接、动画边界和导出参数。测试无需 Chrome 和 FFmpeg。
+运行 `npm test` 检查场景连接、动画边界和导出参数。这组测试无需 Chrome 和 FFmpeg。
+
+修改画面或替换素材后，可运行 `npm run test:frames`。它会在 Chrome 中依次渲染每个场景的中点，检查场景编号和素材加载结果，不写出文件。
 
 ## 署名与许可
 
