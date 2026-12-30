@@ -44,6 +44,7 @@ button:focus-visible {
 #screen {
   background: #000;
   isolation: isolate;
+  height: 100dvh;
 }
 #film,
 #sky {
@@ -285,7 +286,9 @@ progress::-moz-progress-bar {
   pointer-events: none;
   opacity: 0;
 }
-#waiting {
+#waiting,
+#buffering,
+#resume {
   position: absolute;
   top: 45%;
   left: 50%;
@@ -294,6 +297,33 @@ progress::-moz-progress-bar {
   background: #05040ad9;
   color: var(--gold);
   white-space: nowrap;
+}
+#resume {
+  border: 2px solid currentColor;
+  font-weight: bold;
+  min-height: 48px;
+  z-index: 1;
+}
+@media (pointer: coarse) {
+  #controls {
+    padding-left: max(3vw, env(safe-area-inset-left));
+    padding-right: max(3vw, env(safe-area-inset-right));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .row button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #volume {
+    display: none;
+  }
+  #seek {
+    touch-action: none;
+    height: 36px;
+  }
+  #sampling {
+    min-height: 38px;
+  }
 }
 .row {
   display: flex;

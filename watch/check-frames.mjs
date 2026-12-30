@@ -8,15 +8,24 @@ import { openPage } from '../bin/chrome.js';
 import { scenes, start } from './renderer.js';
 
 const dist = path.join(import.meta.dirname, 'dist');
+const mobile = process.argv.includes('--mobile');
 const master =
   process.env.PV_MASTER || path.resolve(import.meta.dirname, '../media/master.mp4');
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.m4a': 'audio/mp4' };
 const server = http.createServer((req, res) => {
   try {
     const file = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (/[\\:]|\.\./.test(file)) return res.writeHead(404).end();
     let bytes = readFileSync(path.join(dist, file));
-    if (file === '/index.html') bytes = Buffer.from(bytes.toString().replace('</body>', '<script>window.PV_READY=true</script></body>'));
+    if (file === '/index.html') {
+      // Reproduce a browser that does not dispatch canplay before the first tap.
+      const guard = mobile ? `
+        let tapped = false;
+        document.addEventListener('click', () => { tapped = true; }, true);
+        document.addEventListener('canplay', e => { if (!tapped) e.stopImmediatePropagation(); }, true);
+      ` : '';
+      bytes = Buffer.from(bytes.toString().replace('</body>', '<script>' + guard + 'window.PV_READY=true</script></body>'));
+    }
     res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
     res.end(bytes);
   } catch {
@@ -63,9 +72,14 @@ async function capture({ n, mode }) {
   };
   if (!el('cover').hidden) {
     await until(() => !el('start').hidden);
+    if (mode === 'mobile' && el('sound').hasAttribute('src')) throw Error('Audio was requested before tap');
     el('sound').muted = true;
     el('start').click();
     await until(() => film.renderedFrame > 0 && !el('sound').paused);
+    if (mode === 'mobile') {
+      await until(() => film.renderedFrame >= 30 && el('sound').currentTime >= 0.5);
+      return [film.width, film.height];
+    }
   }
   if (mode === 'paused' && el('toggle').ariaLabel === '暂停') el('toggle').click();
   if (mode !== 'paused') {
@@ -92,9 +106,12 @@ try {
   // This CDP driver clicks via JavaScript, outside a trusted user gesture.
   process.env.PV_ARGS =
     (process.env.PV_ARGS || (process.platform === 'win32' ? '--use-angle=d3d11' : '--use-angle=gl')) +
-    ' --autoplay-policy=no-user-gesture-required';
+    ' --autoplay-policy=no-user-gesture-required' + (mobile ? ' --user-agent=iPhone' : '');
   browser = await openPage('http://127.0.0.1:' + server.address().port + '/index.html');
-  for (const [n, mode] of cases) {
+  if (mobile) {
+    assert.deepEqual(await browser.evaluate(capture, { n: 30, mode: 'mobile' }), [1280, 720]);
+    console.log('Mobile startup passed without pre-tap canplay');
+  } else for (const [n, mode] of cases) {
     const [w, h, samples, png] = await browser.evaluate(capture, { n, mode });
     assert.deepEqual([w, h], [1920, 1080]);
     if (mode === 'fast') assert.equal(samples, 1);

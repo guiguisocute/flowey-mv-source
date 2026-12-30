@@ -2,7 +2,7 @@
 
 **[▶ 在线看原版 · 浏览器实时渲染](https://flowey.guiguisocute.com/)**　含频闪与恐怖画面，请酌情观看。
 
-建议使用开启硬件加速的桌面浏览器。着色器、开场纹理和音轨载入完成后，点「开始观看」。空格暂停或继续，左右键跳转 5 秒，M 静音，F 全屏。
+开场画面准备好后，点「开始观看」。手机端在点按时启动原声，横屏观看画面更大。若浏览器拦截了播放，点「点按继续播放」即可重试。桌面端可用空格暂停或继续，左右键跳转 5 秒，M 静音，F 全屏。
 
 一部用代码拍摄的 [UNDERTALE](https://undertale.com/) 同人 MV。47 个场景从冷开场连续到片尾，全长 10 分 25.511 秒。精灵、网页元素和着色器在同一个 WebGL 2 舞台上合成，可以按时间导出任意一帧或一段视频。
 
@@ -63,12 +63,15 @@ npm run clip -- --from 83 --to 85 --audio media/mix.wav
 npm --prefix watch ci
 npm --prefix watch run build
 npm --prefix watch run check
+npm --prefix watch run check:frames -- --mobile
 python -m http.server 4197 --bind 127.0.0.1 --directory watch/dist
 ```
 
 打开 [本地播放页](http://127.0.0.1:4197/)。默认构建生成等长静音轨。若有权使用同步的 AAC 混音，可在构建前把环境变量 `PV_AUDIO` 设为本地 M4A 文件的绝对路径。部署 Cloudflare Pages 时只上传 `watch/dist/`，其中包含本次构建使用的音轨。密钥、混音源文件和构建产物均不需要提交。
 
-有本地 1080p60 参考成片时，将 `PV_MASTER` 指向该文件或将它放在 `media/master.mp4`。运行 `npm --prefix watch run check:frames -- --all` 可在 Chrome 中检查播放、暂停和全部场景中点。测试将网页和参考帧缩到 640×360，再计算 RGB 平均绝对误差，误差达到 10（满量程 255）时报错。
+手机端先准备首个场景，点按后再加载混音和后续场景。Cloudflare Pages 上只有 `/mix.m4a` 经过播放页的 Worker，按浏览器请求的字节范围返回音频。若部署到其他平台，请确保服务器支持音频的 HTTP Range 请求。
+
+`--mobile` 测试用 Chrome 模拟点按前没有 `canplay` 事件的情况，检查能否进入播放以及音画是否都在前进。有本地 1080p60 参考成片时，将 `PV_MASTER` 指向该文件或将它放在 `media/master.mp4`。运行 `npm --prefix watch run check:frames -- --all` 可在 Chrome 中检查播放、暂停和全部场景中点。测试将网页和参考帧缩到 640×360，再计算 RGB 平均绝对误差，误差达到 10（满量程 255）时报错。
 
 ## 阅读源码
 

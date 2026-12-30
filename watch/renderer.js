@@ -10,7 +10,7 @@ const nextFrame = () => new Promise(requestAnimationFrame);
 // Same shutter sampling limits as the 60 fps master (studio.cjs clip).
 const master = { min: 10, max: 40, step: 4 };
 
-async function compile(stage, programs, linked) {
+async function compile(stage, programs, linked, initial, afterStart) {
   const { gl } = stage,
     parallel = gl.getExtension('KHR_parallel_shader_compile');
   const shaders = new Map();
@@ -24,21 +24,25 @@ async function compile(stage, programs, linked) {
   }
   let done = 0;
   const pending = new Map(),
-    batch = parallel ? 12 : 1;
+    batch = parallel ? (afterStart ? 3 : 12) : 1;
   while (done < programs.length) {
     if (gl.isContextLost()) throw Error('context lost');
-    while (pending.size < batch && done + pending.size < programs.length) {
+    if (done === initial && afterStart) await afterStart;
+    const limit = done < initial ? initial : programs.length;
+    while (pending.size < batch && done + pending.size < limit) {
       const [vs, fs] = programs[done + pending.size],
         p = gl.createProgram();
       gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
       gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
       gl.linkProgram(p);
-      pending.set(p, { key: vs + fs, index: done + pending.size });
+      pending.set(p, { key: vs + fs, index: done + pending.size, issued: performance.now() });
     }
     gl.flush();
     await nextFrame();
-    for (const [p, { key, index }] of pending) {
-      if (parallel && !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)) continue;
+    for (const [p, { key, index, issued }] of pending) {
+      // A stalled asynchronous completion flag must not hide the start button forever.
+      const checkLink = afterStart && index < initial && performance.now() - issued >= 8000;
+      if (parallel && !checkLink && !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)) continue;
       stage.register(key, p);
       pending.delete(p);
       done++;
@@ -72,7 +76,7 @@ async function unpack({ file, list }, onBytes) {
   if (offset !== bytes) throw Error('Incomplete texture pack ' + file);
 }
 
-function preload(packs, through, progress) {
+function preload(packs, through, progress, afterStart) {
   const sizes = packs.map((p) => p.list.reduce((n, [, length]) => n + length, 0));
   const prefix = (n) => sizes.slice(0, n).reduce((a, b) => a + b, 0);
   const initial = prefix(through.o4);
@@ -81,6 +85,7 @@ function preload(packs, through, progress) {
   const loaded = packs.map((pack, i) => {
     task = task
       .then(async () => {
+        if (i === through.o4 && afterStart) await afterStart;
         if (state.error) return;
         const report = (bytes) => {
           state.bytes = prefix(i) + bytes;
@@ -107,11 +112,14 @@ export class Player extends Stage {
     this.textures = new Map();
   }
 
-  async init(progress) {
+  async init(progress, mobile = false) {
     const r = await fetch('stage.json');
     if (!r.ok) throw Error('Cannot load shader list');
     const { programs, usage, packs, through } = await r.json();
-    const opening = new Set(scenes.filter((s) => s.t0 < 120 + start).flatMap((s) => usage[s.id]));
+    // Keep later shader links and large texture packs off the phone's startup path.
+    const afterStart = mobile ? new Promise((resolve) => { this.startLoading = resolve; }) : null;
+    const opening = new Set(mobile ? usage[scenes[0].id] : scenes.filter((s) => s.t0 < 120 + start).flatMap((s) => usage[s.id]));
+    const initial = mobile ? Math.max(...opening) + 1 : programs.length;
     const total = opening.size,
       ready = [];
     const gates = programs.map(
@@ -120,7 +128,7 @@ export class Player extends Stage {
           ready[i] = resolve;
         })
     );
-    this.assets = preload(packs, through, (n, total) => progress('textures', n, total));
+    this.assets = preload(packs, through, (n, total) => progress('textures', n, total), afterStart);
     this.available = new Set();
     this.compiled = new Map(
       scenes.map((s) => [
@@ -132,14 +140,19 @@ export class Player extends Stage {
     this.compiling = compile(this, programs, (index) => {
       if (opening.delete(index)) progress('programs', total - opening.size, total);
       ready[index]();
-    });
-    // Only the first two minutes gate playback. A seek can wait on any later section.
+    }, initial, afterStart);
+    // A seek can wait on any later section.
     this.compiling.catch((error) => {
       this.compilerError = error;
       ready.forEach((resolve) => resolve());
     });
     await Promise.all([this.assets.until('o4'), Promise.all([...opening].map((i) => gates[i]))]);
-    await this.frame(0);
+    await this.frame(0, mobile ? 1 : 4);
+  }
+
+  begin() {
+    this.startLoading?.();
+    this.startLoading = null;
   }
 
   // All HTML layers in the film are static. Their positions, clips, etc. remain live.

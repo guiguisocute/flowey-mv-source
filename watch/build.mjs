@@ -152,7 +152,13 @@ if (!process.argv.includes('--prepare-only')) {
     target: 'es2022',
     outfile: path.join(output, 'watch.js'),
   });
-  for (const name of ['index.html', 'watch.css', '_headers', 'heart.svg'])
+  await build({
+    entryPoints: [path.join(here, '_worker.js')],
+    define: { MIX_BYTES: String(fs.statSync(path.join(output, 'mix.m4a')).size) },
+    format: 'esm',
+    outfile: path.join(output, '_worker.js'),
+  });
+  for (const name of ['index.html', 'watch.css', '_headers', '_routes.json', 'heart.svg'])
     fs.copyFileSync(path.join(here, name), path.join(output, name));
   for (const f of fs.readdirSync(output, { recursive: true })) {
     const stat = fs.statSync(path.join(output, f));

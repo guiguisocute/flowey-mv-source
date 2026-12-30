@@ -8,8 +8,13 @@ const film = $('film'),
   screen = $('screen');
 const waiting = $('waiting'),
   controls = $('controls'),
-  start = $('start');
+  start = $('start'),
+  retryPlay = $('resume');
+const mobile = matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.deviceMemory < 4;
 let player,
+  audioURL,
+  playTimer,
+  playId = 0,
   failed = false,
   running = false,
   idle,
@@ -21,6 +26,8 @@ function fail(error) {
   if (failed) return;
   failed = true;
   console.error(error);
+  clearTimeout(playTimer);
+  $('buffering').hidden = retryPlay.hidden = true;
   sound.pause();
   screen.classList.remove('idle');
   controls.hidden = waiting.hidden = $('loading').hidden = start.hidden = true;
@@ -41,13 +48,14 @@ const progress = { programs: 0, textures: 0, audio: 0 };
 function report(key, n, total) {
   if (failed) return;
   progress[key] = n / total;
-  const percent = Math.min(99, Math.floor(25 * progress.programs + 25 * progress.textures + 50 * progress.audio));
+  const assets = (progress.programs + progress.textures) / 2;
+  const percent = Math.min(99, Math.floor(100 * (mobile ? assets : (assets + progress.audio) / 2)));
   $('phase').textContent =
     progress.programs < 1
       ? '正在编译着色器'
       : progress.textures < 1
         ? '正在加载纹理'
-        : progress.audio < 1
+        : !mobile && progress.audio < 1
           ? '正在加载原声'
           : '正在准备首帧';
   $('percent').value = percent + '%';
@@ -58,11 +66,12 @@ function report(key, n, total) {
     (progress.programsLabel || '…') +
     '　·　纹理 ' +
     Math.floor(100 * progress.textures) +
-    '%　·　原声 ' +
-    Math.floor(100 * progress.audio) +
-    '%';
+    '%' +
+    (mobile ? '　·　原声随播放加载' : '　·　原声 ' + Math.floor(100 * progress.audio) + '%');
 }
 
+// Desktop can preload the entire mix. A phone starts a native media request
+// inside the tap instead, without waiting for canplay or decoding a blob URL.
 async function loadAudio() {
   const response = await fetch('mix.m4a');
   if (!response.ok) throw Error('Missing mix');
@@ -77,15 +86,12 @@ async function loadAudio() {
     bytes += value.length;
     if (total) report('audio', bytes, total);
   }
-  await new Promise((resolve, reject) => {
-    sound.oncanplay = resolve;
-    sound.onerror = () => reject(Error('Cannot play mix'));
-    sound.src = URL.createObjectURL(new Blob(chunks, { type: 'audio/mp4' }));
-  });
-  if (Math.abs(duration - sound.duration) > 0.1) throw Error('Timeline mismatch');
-  seek.max = sound.duration;
+  audioURL = URL.createObjectURL(new Blob(chunks, { type: 'audio/mp4' }));
   report('audio', 1, 1);
 }
+sound.onloadedmetadata = () => {
+  if (Number.isFinite(sound.duration) && Math.abs(duration - sound.duration) > 0.1) fail(Error('Timeline mismatch'));
+};
 
 function wake() {
   screen.classList.remove('idle');
@@ -105,17 +111,42 @@ function update() {
 }
 function setPlaying(next) {
   running = next;
+  clearTimeout(playTimer);
+  retryPlay.hidden = true;
   $('state').setAttribute('d', next ? 'M5 4H10V20H5ZM14 4H19V20H14Z' : 'M6 3L21 12L6 21Z');
   $('toggle').ariaLabel = next ? '暂停' : '播放';
   wake();
-  if (!next) sound.pause();
-  else if (!seeking && !busy) resume();
+  if (!next) {
+    playId++;
+    $('buffering').hidden = true;
+    sound.pause();
+  } else if (!seeking && !busy) resume();
+}
+function playBlocked(id) {
+  if (failed || id !== playId || !running || seeking || sound.ended) return;
+  setPlaying(false);
+  retryPlay.hidden = false;
 }
 function resume() {
+  const id = ++playId;
+  if (!sound.hasAttribute('src')) sound.src = audioURL || 'mix.m4a?v=2';
+  if (sound.readyState < 2) $('buffering').hidden = false;
+  clearTimeout(playTimer);
+  playTimer = setTimeout(() => playBlocked(id), 15000);
   sound.play().catch((e) => {
-    if (e.name !== 'AbortError') setPlaying(false);
+    if (e.name !== 'AbortError') playBlocked(id);
   });
 }
+sound.onplaying = () => {
+  clearTimeout(playTimer);
+  $('buffering').hidden = true;
+  player.begin();
+};
+sound.onerror = () => playBlocked(playId);
+retryPlay.onclick = () => {
+  if (sound.error) sound.src = 'mix.m4a?v=2';
+  setPlaying(true);
+};
 let last = -1,
   lastQuality,
   busy = false;
@@ -137,7 +168,7 @@ function samples(now, cut) {
       const ms = elapsed / frames;
       if (ms > 25) budget = Math.max(1, Math.floor(budget * 0.6));
       else if (ms > 20) budget = Math.max(1, budget - 1);
-      else if (ms < 17.5) budget = Math.min(10, budget + 1);
+      else if (ms < 17.5) budget = Math.min(mobile ? 3 : 10, budget + 1);
       elapsed = frames = 0;
     }
   }
@@ -158,6 +189,9 @@ async function tick() {
   if (last === frame && (running || lastQuality === 'master')) return;
   const target = player.sceneAt(at);
   if (!player.available.has(target.id)) {
+    player.begin();
+    clearTimeout(playTimer);
+    $('buffering').hidden = true;
     sound.pause();
     waiting.hidden = false;
     const loaded = player.assets.bytes / player.assets.total(target.id);
@@ -194,7 +228,7 @@ async function tick() {
 
 function jump(t) {
   sound.pause();
-  sound.currentTime = Math.min(sound.duration, Math.max(0, t));
+  sound.currentTime = Math.min(duration, Math.max(0, t));
   last = -1;
   update();
   wake();
@@ -264,9 +298,9 @@ document.addEventListener('keydown', (e) => {
 start.onclick = () => {
   $('cover').hidden = start.hidden = true;
   controls.hidden = false;
+  setPlaying(true);
   volume();
   update();
-  setPlaying(true);
   tick();
 };
 
@@ -276,11 +310,13 @@ async function boot() {
     if (!$('cover').hidden) garden($('sky'));
   });
   await new Promise(requestAnimationFrame);
-  const mobile = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory < 4;
   const width = mobile ? 1280 : 1920;
   if (mobile) budget = 2;
   player = new Player(film, width);
-  await Promise.all([player.init(report), loadAudio()]);
+  seek.max = duration;
+  const ready = player.init(report, mobile);
+  if (mobile) await ready;
+  else await Promise.all([ready, loadAudio()]);
   if (failed) return;
   $('loading').hidden = true;
   start.hidden = false;
