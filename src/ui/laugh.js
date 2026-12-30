@@ -1,3 +1,4 @@
+import { loadImage } from '../engine/images.js';
 import art from '../assets/sprites.json' with { type: 'json' };
 import { glyph } from './pix.js';
 import { FACES as NAMES } from '../data/faces.js';
@@ -48,9 +49,7 @@ export async function laugh(S, o = {}) {
   d.forEach((v, i) => put(i % CELL[0], Math.floor(i / CELL[0]), v ? 0 : 255, Math.ceil((v / top) * 255)));
   GAME.forEach((r, y) => [...r].forEach((c, x) => c === '#' && put(x, LETTERS + y, 255, 0)));
   OVER.forEach((r, y) => [...r].forEach((c, x) => c === '#' && put(x + 2, LETTERS + 12 + y, 255, 0)));
-  const im = new Image();
-  im.src = 'assets/flowey/flower.png';
-  await im.decode();
+  const im = await loadImage('assets/flowey/flower.png');
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = FACE[1];

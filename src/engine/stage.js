@@ -1,3 +1,4 @@
+import { loadImage } from './images.js';
 import { VERT, PLATE, GLASS, SHADOW, custom, pass, FSQ, ADD, DOWN, UP, POST, MIRROR, STORE } from './shaders.js';
 
 const D2R = Math.PI / 180;
@@ -202,7 +203,8 @@ function spectrum(N, timed) {
 }
 
 export class Stage {
-  constructor(cv, W, H) {
+  constructor(cv, W, H, { realtime = false } = {}) {
+    this.realtime = realtime;
     this.cv = cv;
     this.W = W;
     this.H = H;
@@ -216,7 +218,8 @@ export class Stage {
       powerPreference: 'high-performance',
     }));
     if (!gl) throw new Error('no WebGL2');
-    gl.getExtension('EXT_color_buffer_float');
+    const floats = gl.getExtension('EXT_color_buffer_float');
+    if (realtime && !floats && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('no float targets');
     gl.getExtension('EXT_float_blend');
     gl.getExtension('OES_texture_float_linear');
     this.an = gl.getExtension('EXT_texture_filter_anisotropic');
@@ -251,7 +254,7 @@ export class Stage {
     this.grid = mesh(64);
     const mips = Math.floor(Math.log2(Math.max(W, H))) + 1;
     this.smp = this.target(W, H, gl.RGBA16F);
-    this.acc = this.target(W, H, gl.RGBA32F);
+    this.acc = this.target(W, H, realtime ? gl.RGBA16F : gl.RGBA32F);
     this.back = this.target(W, H, gl.RGBA16F, mips);
     this.fin = this.target(W, H, gl.RGBA8);
     this.bl = [];
@@ -293,6 +296,10 @@ export class Stage {
     gl.attachShader(p, mk(gl.VERTEX_SHADER, vs));
     gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
     gl.linkProgram(p);
+    return this.register(key, p);
+  }
+  register(key, p) {
+    const gl = this.gl;
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(p));
     const u = {};
     for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
@@ -498,13 +505,7 @@ export class Stage {
 
   async image(url, pre = false) {
     const gl = this.gl,
-      im = new Image();
-    im.src = url;
-    try {
-      await im.decode();
-    } catch {
-      throw new Error('Cannot load image: ' + url);
-    }
+      im = await loadImage(url);
     const w = im.naturalWidth,
       h = im.naturalHeight,
       t = this.texture(w, h, gl.RGBA8, Math.floor(Math.log2(Math.max(w, h))) + 1);
@@ -677,6 +678,7 @@ export class Stage {
       this.forget();
       back = deep;
     }
+    if (this.realtime) back = 0; // Do not chase the audio clock by replaying missed frames.
     for (let i = back; i >= 1; i--)
       if (t - i / 60 >= (sec.t0 ?? 0)) await this.shoot(sec, t - i / 60, { max: 3, min: 3, step: 1e9 }, true);
     this.memSec = sec;
@@ -725,6 +727,17 @@ export class Stage {
       else hi = Math.min(hi, c);
     }
     const tm = (u) => Math.min(hi - 1e-4, Math.max(lo, t + (u - 0.5) * sh));
+    if (this.realtime && q.max === 1) {
+      // Single centred exposure with the shutter-open transforms for motion vectors.
+      this.nth = 0;
+      const a = this.pose(sec, tm(0)),
+        prev = new Map(a.L.map((p) => [p, p._m])),
+        s = this.pose(sec, tm(0.5));
+      this._vp0 = this.vp(s.v, 0, 0, 0, 0);
+      const draws = this.expose(s, this._vp0, this.vp(a.v, 0, 0, 0, 0), prev, 1, t);
+      this.accumulate([1, 1, 1], false);
+      return this.finish(sec, t, rough, tm, T0, draws, 1, 0, 0, s.L);
+    }
     const A = this.pose(sec, tm(0)),
       sa = this.snapshot(A.L),
       va = this.vp(A.v, 0, 0, 0, 0),
@@ -829,12 +842,25 @@ export class Stage {
       );
       prev = new Map(s.L.map((p) => [p, p._m]));
       prev.v = s.v;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, this.acc.fb);
-      gl.viewport(0, 0, W, H);
+      this.accumulate(ray ? ray.c : [1 / N, 1 / N, 1 / N], true);
+    }
+    return this.finish(sec, t, rough, tm, T0, draws, N, far, coc);
+  }
+  // ADD converts the layers to linear light before bloom, even for a single exposure.
+  accumulate(weight, blend) {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.acc.fb);
+    gl.viewport(0, 0, this.W, this.H);
+    if (blend) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
-      this.pass(this.F.ADD, { uW: ray ? ray.c : [1 / N, 1 / N, 1 / N] }, [this.smp.tex]);
-    }
+    } else gl.disable(gl.BLEND);
+    this.pass(this.F.ADD, { uW: weight }, [this.smp.tex]);
+  }
+  finish(sec, t, rough, tm, T0, draws, N, far, coc, layers) {
+    const gl = this.gl,
+      W = this.W,
+      H = this.H;
     if (this.keeping) {
       const k = this.keeping;
       gl.disable(gl.BLEND);
@@ -855,7 +881,7 @@ export class Stage {
     }
     if (rough) return null;
     this.develop(t);
-    const top = this.pose(sec, tm(0.5)).L.filter((p) => p.over);
+    const top = (layers || this.pose(sec, tm(0.5)).L).filter((p) => p.over);
     if (top.length) this.overlay(top, t);
     {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fin.fb);

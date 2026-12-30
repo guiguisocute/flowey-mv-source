@@ -1,12 +1,16 @@
 # 六魂花战 MV
 
+**[▶ 在线看原版 · 浏览器实时渲染](https://flowey.guiguisocute.com/)**　含频闪与恐怖画面，请酌情观看。
+
+建议使用开启硬件加速的桌面浏览器。着色器、开场纹理和音轨载入完成后，点「开始观看」。空格暂停或继续，左右键跳转 5 秒，M 静音，F 全屏。
+
 一部用代码拍摄的 [UNDERTALE](https://undertale.com/) 同人 MV。47 个场景从冷开场连续到片尾，全长 10 分 25.511 秒。精灵、网页元素和着色器在同一个 WebGL 2 舞台上合成，可以按时间导出任意一帧或一段视频。
 
 ![六颗灵魂与红心停在星空和水面之间，来自成片第 364.602 秒](docs/six-souls.png)
 
 ## 渲染上图
 
-需要 Node.js 22.12 或更新版本，以及支持 WebGL 2 和 CanvasDrawElement 的 Chrome。项目使用 Node.js 内置模块，无需安装 npm 依赖。已在 Windows 上用 Node.js 24 和 Chrome 159 测试。
+需要 Node.js 22.12 或更新版本，以及支持 WebGL 2 和 CanvasDrawElement 的 Chrome。离线渲染使用 Node.js 内置模块，无需安装 npm 依赖。已在 Windows 上用 Node.js 24 和 Chrome 159 测试。
 
 ```sh
 git clone https://github.com/guiguisocute/flowey-mv-source.git
@@ -46,6 +50,25 @@ npm run clip -- --from 83 --to 85 --audio media/mix.wav
 ```
 
 程序会截取音轨中相同的两秒。整片导出可将时间范围设为 `--from 0 --to 625.511`。建议先渲染短片段确认速度和同步。
+
+## 构建网页播放器
+
+[播放器](watch/)使用同一套场景和镜头。构建时将静态 HTML 图层转成纹理，观看时由浏览器用 WebGL 2 在本机绘制，无需下载成片或启用 CanvasDrawElement。桌面默认 1080p，触屏和部分低内存设备默认 720p。
+
+「自动采样」随帧率调整曝光次数。「原版采样」使用出片时的采样参数，显卡负载高时可能掉帧。「流畅模式」每帧只曝光一次。暂停时三种模式都会按原版参数重绘。
+
+在项目根目录执行以下命令。构建需要 Chrome、FFmpeg 和 FFprobe，播放器依赖单独安装在 `watch/`。
+
+```sh
+npm --prefix watch ci
+npm --prefix watch run build
+npm --prefix watch run check
+python -m http.server 4197 --bind 127.0.0.1 --directory watch/dist
+```
+
+打开 [本地播放页](http://127.0.0.1:4197/)。默认构建生成等长静音轨。若有权使用同步的 AAC 混音，可在构建前把环境变量 `PV_AUDIO` 设为本地 M4A 文件的绝对路径。部署 Cloudflare Pages 时只上传 `watch/dist/`，其中包含本次构建使用的音轨。密钥、混音源文件和构建产物均不需要提交。
+
+有本地 1080p60 参考成片时，将 `PV_MASTER` 指向该文件或将它放在 `media/master.mp4`。运行 `npm --prefix watch run check:frames -- --all` 可在 Chrome 中检查播放、暂停和全部场景中点。测试将网页和参考帧缩到 640×360，再计算 RGB 平均绝对误差，误差达到 10（满量程 255）时报错。
 
 ## 阅读源码
 

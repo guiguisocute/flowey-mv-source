@@ -1,3 +1,4 @@
+import { loadImage } from '../engine/images.js';
 import { swarm } from '../engine/swarm.js';
 import { DOTS, HALL } from './pix.js';
 import { KINDS } from './hall.js';
@@ -117,9 +118,7 @@ vec4 draw(vec2 q){
 }`;
 
 export async function jelly(S, { order = 14 } = {}) {
-  const im = new Image();
-  im.src = HALL + 'souls.png';
-  await im.decode();
+  const im = await loadImage(HALL + 'souls.png');
   const cv = document.createElement('canvas');
   cv.width = 66;
   cv.height = 11;

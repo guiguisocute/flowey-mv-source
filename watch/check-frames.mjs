@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { openPage } from '../bin/chrome.js';
+import { scenes, start } from './renderer.js';
+
+const dist = path.join(import.meta.dirname, 'dist');
+const master =
+  process.env.PV_MASTER || path.resolve(import.meta.dirname, '../media/master.mp4');
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const server = http.createServer((req, res) => {
+  try {
+    const file = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (/[\\:]|\.\./.test(file)) return res.writeHead(404).end();
+    let bytes = readFileSync(path.join(dist, file));
+    if (file === '/index.html') bytes = Buffer.from(bytes.toString().replace('</body>', '<script>window.PV_READY=true</script></body>'));
+    res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
+    res.end(bytes);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+
+// Average over 3x3 pixels before comparing so compression and subpixel jitter
+// don't dominate the difference between the encoded movie and the WebGL canvas.
+function rgb(n, input) {
+  const source = input ? ['-i', 'pipe:0'] : ['-ss', (n / 60).toFixed(6), '-i', master];
+  return execFileSync(
+    process.env.PV_FFMPEG || 'ffmpeg',
+    [
+      '-v',
+      'error',
+      ...source,
+      '-frames:v',
+      '1',
+      '-vf',
+      'scale=640:360:flags=area',
+      '-pix_fmt',
+      'rgb24',
+      '-f',
+      'rawvideo',
+      'pipe:1',
+    ],
+    { input, windowsHide: true }
+  );
+}
+
+async function capture({ n, mode }) {
+  const el = (id) => document.getElementById(id);
+  const film = el('film'),
+    seek = el('seek'),
+    sampling = el('sampling');
+  const until = async (test) => {
+    const end = performance.now() + 180000;
+    while (!test()) {
+      if (!el('error').hidden) throw Error(el('error').innerText);
+      if (performance.now() > end) throw Error('Timed out at frame ' + n);
+      await new Promise(requestAnimationFrame);
+    }
+  };
+  if (!el('cover').hidden) {
+    await until(() => !el('start').hidden);
+    el('sound').muted = true;
+    el('start').click();
+    await until(() => film.renderedFrame > 0 && !el('sound').paused);
+  }
+  if (mode === 'paused' && el('toggle').ariaLabel === '暂停') el('toggle').click();
+  if (mode !== 'paused') {
+    sampling.value = mode;
+    sampling.dispatchEvent(new Event('change'));
+  }
+  // Seek suspends the audio clock until the requested frame is displayed.
+  seek.value = (n + 0.4) / 60;
+  seek.dispatchEvent(new Event('input'));
+  seek.dispatchEvent(new Event('change'));
+  await until(() => film.renderedFrame === n);
+  return [film.width, film.height, film.exposures, film.toDataURL().split(',')[1]];
+}
+
+const frames = new Set([485, 5928, 8340, 14820]);
+if (process.argv.includes('--all')) {
+  for (const scene of scenes) frames.add(Math.round(((scene.t0 + scene.t1) / 2 - start) * 60));
+}
+const cases = [[484, 'auto'], [486, 'fast'], ...[...frames].sort((a, b) => a - b).map((n) => [n, 'paused'])];
+let browser;
+try {
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  // This CDP driver clicks via JavaScript, outside a trusted user gesture.
+  process.env.PV_ARGS =
+    (process.env.PV_ARGS || (process.platform === 'win32' ? '--use-angle=d3d11' : '--use-angle=gl')) +
+    ' --autoplay-policy=no-user-gesture-required';
+  browser = await openPage('http://127.0.0.1:' + server.address().port + '/index.html');
+  for (const [n, mode] of cases) {
+    const [w, h, samples, png] = await browser.evaluate(capture, { n, mode });
+    assert.deepEqual([w, h], [1920, 1080]);
+    if (mode === 'fast') assert.equal(samples, 1);
+    if (mode === 'paused') assert(samples >= 10, 'Missing full-quality pause at ' + n);
+    const ref = rgb(n),
+      web = rgb(n, Buffer.from(png, 'base64'));
+    assert.equal(ref.length, 640 * 360 * 3);
+    assert.equal(web.length, ref.length);
+    const error = ref.reduce((sum, v, i) => sum + Math.abs(v - web[i]), 0) / ref.length;
+    console.log(mode, 'frame', n, 'exposures', samples, 'RGB MAE', error.toFixed(2));
+    assert(error < 10, 'Check the master and the player at frame ' + n);
+  }
+} finally {
+  await browser?.close();
+  server.close();
+}

@@ -1,3 +1,4 @@
+import { loadImage } from '../engine/images.js';
 import { swarm } from '../engine/swarm.js';
 import { DITHER } from './light.js';
 import { DOTS, FL, glyph } from './pix.js';
@@ -40,9 +41,7 @@ vec4 one(vec2 p){
 vec4 draw(vec2 q){ vec2 p = (q -${(24).toFixed(1)}*${K}.)/${K}., f = (abs(gx) + abs(gy))/${K}.*.25; return .25*(one(p + f*vec2(-1., -.5)) + one(p + f*vec2(1., .5)) + one(p + f*vec2(-.5, 1.)) + one(p + f*vec2(.5, -1.))); }`;
 
 async function bytes(url) {
-  const im = new Image();
-  im.src = url;
-  await im.decode();
+  const im = await loadImage(url);
   const c = document.createElement('canvas');
   c.width = im.naturalWidth;
   c.height = im.naturalHeight;

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#06050c" />
+    <title>六魂花战 · GARDEN</title>
+    <meta
+      name="description"
+      content="UNDERTALE 同人 MV《六魂花战》，音乐 DM DOKURO。由你的设备实时渲染，全长 10 分 26 秒。含频闪与恐怖画面。"
+    />
+    <link rel="icon" href="heart.svg" />
+    <link rel="stylesheet" href="watch.css" />
+  </head>
+  <body>
+    <main id="screen">
+      <canvas id="film" aria-label="六魂花战原版实时演出"></canvas>
+      <audio id="sound" preload="auto"></audio>
+      <p id="waiting" role="status" hidden>正在准备场景…</p>
+      <section id="cover">
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <header>
+          <span><img alt="" src="heart.svg" />UNDERTALE <b>同人 MV</b></span
+          ><span
+            ><svg viewBox="0 0 16 16">
+              <path fill="currentColor" d="M5 3 15 1v11h-1v1h-3v-1h-1V9h3V5L7 6v7H6v1H3v-1H2v-3h3z" /></svg
+            >DM DOKURO</span
+          >
+        </header>
+        <div class="intro">
+          <div class="souls" aria-hidden="true">
+            <i></i><i></i><i></i>
+            <img src="assets/sprites/Overworld/spr_flowey_0.png" alt="" />
+            <i></i><i></i><i></i>
+          </div>
+          <h1 aria-label="GARDEN 六魂花战">
+            <svg id="logo" viewBox="0 0 59 11" aria-hidden="true" shape-rendering="crispEdges" fill-rule="evenodd">
+              <path d="M2 0h5v1h1v1h1v2H6V3H3v5h3V7H5V5h4v5H8v1H2v-1H1V9H0V2h1V1h1z" />
+              <path transform="translate(10)" d="M2 0h5v1h1v2h1v8H6V8H3v3H0V3h1V1h1zM3 3v3h3V3z" />
+              <path transform="translate(20)" d="M0 0h7v1h1v1h1v4H8v1H7v1h1v1h1v2H6v-1H5V8H4V7H3v4H0zM3 3v2h3V3z" />
+              <path transform="translate(30)" d="M0 0h6v1h1v1h1v1h1v5H8v1H7v1H6v1H0zM3 3v5h2V7h1V4H5V3z" />
+              <path transform="translate(40)" d="M0 0h9v3H3v1h5v3H3v1h6v3H0z" />
+              <path transform="translate(50)" d="M0 0h3v2h1v2h1v1h1V0h3v11H6V9H5V8H4V6H3v5H0z" />
+            </svg>
+            <span>六魂花战</span>
+          </h1>
+          <div class="action">
+            <div id="loading">
+              <div class="label"><span id="phase">正在准备舞台</span><output id="percent">0%</output></div>
+              <progress max="100" value="0" aria-label="载入进度"></progress>
+              <div id="detail">首次加载需要一些时间</div>
+            </div>
+            <button id="start" hidden><img src="heart.svg" alt="" />开始观看</button>
+            <div id="error" role="alert" hidden><span></span><button id="retry">重新加载</button></div>
+          </div>
+          <p class="warning">含频闪与恐怖画面，请酌情观看</p>
+        </div>
+        <noscript>请启用 JavaScript 以观看实时演出。</noscript>
+      </section>
+      <div id="controls" hidden>
+        <input id="seek" type="range" min="0" step="0.01" value="0" aria-label="进度" />
+        <div class="row">
+          <button id="toggle" aria-label="播放">
+            <svg viewBox="0 0 24 24"><path id="state" /></svg>
+          </button>
+          <time></time>
+          <select id="sampling" aria-label="画面采样" title="原版采样更吃显卡，播放时可能掉帧">
+            <option value="auto">自动采样</option>
+            <option value="master">原版采样</option>
+            <option value="fast">流畅模式</option>
+          </select>
+          <button id="mute" aria-label="静音">
+            <svg viewBox="0 0 24 24">
+              <path d="M2 9H6L12 4V20L6 15H2Z" />
+              <path id="waves" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </button>
+          <input id="volume" aria-label="音量" type="range" min="0" max="1" step="0.01" value="1" />
+          <button id="expand" aria-label="切换全屏">
+            <svg viewBox="0 0 24 24"><path d="M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z" /></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="watch.js"></script>
+  </body>
+</html>
