@@ -749,7 +749,7 @@ const lends = (D, s, l) =>
             'dot',
             undefined,
             [
-              lerp(letterX(i) + 15 * K * (h(2) - 0.5), to[0], w) + side,
+              lerp(letterX(i) + 8 * WORDS[i].length * K * (h(2) - 0.5), to[0], w) + side,
               lerp(BOX.y + 13 * K * (h(3) - 0.6), to[1], w),
               FAR - 4,
             ],
@@ -1164,26 +1164,31 @@ const arcs = (D, s, l, d, b) => {
 
 const K = 10 / 3,
   FAR = 900,
-  BOX = { x: 640, y: 640, w: 200, h: 36 },
+  WORDS = ['LEND', 'ME', 'ALL', 'OF', 'YOUR', 'POWER'],
+  BOX = { x: 640, y: 640, w: 364, h: 36 },
   INKS = GIVES.map((_, i) => mix3(C[i], WHITE, i === 1 ? 0.26 : 0.1)),
-  letterX = (i) => BOX.x + 17 * (i - (TEXT.length - 1) / 2) * K;
+  letterX = (i) =>
+    BOX.x + 8 * (WORDS.slice(0, i).join(' ').length + (i ? 1 : 0) + (WORDS[i].length - WORDS.join(' ').length) / 2) * K;
 
-const cells = (ch) => {
-    const g = glyph(ch),
-      out = [];
-    g.rows.forEach((r, y) => {
-      for (let x = 0; x < 16; x++) if (r & (1 << (15 - x))) out.push([x + g.x, y + g.y]);
+const cells = (w) => {
+    const out = [];
+    [...w].forEach((ch, j) => {
+      const g = glyph(ch);
+      g.rows.forEach((r, y) => {
+        for (let x = 0; x < 16; x++) if (r & (1 << (15 - x))) out.push([8 * j + x + g.x, y + g.y]);
+      });
     });
     return out;
   },
-  lettered = (S, ch) => {
-    const px = new Uint8Array(17 * 20 * 4);
-    for (const [x, y] of cells(ch)) px.fill(255, (y * 17 + x) * 4, (y * 17 + x) * 4 + 4);
-    return S.data(17, 20, px);
+  lettered = (S, w) => {
+    const W = 8 * w.length,
+      px = new Uint8Array(W * 20 * 4);
+    for (const [x, y] of cells(w)) px.fill(255, (y * W + x) * 4, (y * W + x) * 4 + 4);
+    return S.data(W, 20, px);
   };
-const DOTS = [...TEXT].map((ch, i) =>
-  cells(ch).map(([x, y]) => [
-    letterX(i) + (x + 0.5 - 8.5) * K,
+const DOTS = WORDS.map((w, i) =>
+  cells(w).map(([x, y]) => [
+    letterX(i) + (x + 0.5 - 4 * w.length) * K,
     BOX.y + (y + 0.5 - 10) * K,
     hash(i * 31.7 + x * 7.1 + y * 3.3),
     i,
@@ -1335,8 +1340,8 @@ async function build(S) {
   leaps.p.fresh = true;
   const G = pt(FAR),
     code = written(S, [['> import ', WHITE]], K * G, 53),
-    said = [...TEXT].map((c, i) =>
-      sprite(S, lettered(S, c), { k: K * G, x: 0, y: 0, z: 0, order: 53, vis: false, v1: [...WHITE, 1] }),
+    said = WORDS.map((w) =>
+      sprite(S, lettered(S, w), { k: K * G, x: 0, y: 0, z: 0, order: 53, vis: false, v1: [...WHITE, 1] }),
     ),
     caret = S.add({
       frag: 'vec4 draw(vec2 q){ return vec4(1.); }',
@@ -1786,10 +1791,10 @@ async function build(S) {
             here && n > 0
               ? x0 + 8 * n * K + 2 * K
               : told
-                ? letterX(told - 1) + 10.5 * K
+                ? letterX(told - 1) + (4 * WORDS[told - 1].length + 2) * K
                 : here && s < ERASED[8]
                   ? x0
-                  : letterX(0) - 8 * K,
+                  : letterX(0) - 4 * WORDS[0].length * K,
           w = at(cx, BOX.y - 7.5 * K);
         Object.assign(caret, {
           vis: s > 0.4 && s < LEAVES[0] - 1 && blink && told < TEXT.length,

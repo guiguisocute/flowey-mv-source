@@ -236,7 +236,7 @@ const spun = springs([
 const FIST = 1.02,
   TIP = [14, 12],
   SPOT = [214, 668],
-  WORDS = '档案 2 已读取';
+  WORDS = 'FILE 2 LOADED';
 
 async function build(S) {
   const [him, turned, seeds] = await Promise.all([giant(S), cubes(S), S.image('assets/fruit/seeds.png', true)]),

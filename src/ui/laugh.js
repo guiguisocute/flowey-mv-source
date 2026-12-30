@@ -1,5 +1,4 @@
 import art from '../assets/sprites.json' with { type: 'json' };
-import { glyph } from './pix.js';
 import { FACES as NAMES } from '../data/faces.js';
 
 const { GAME, OVER } = art.LAUGH;
@@ -11,6 +10,15 @@ export const M = [32, 5],
   NEAR = 4.85;
 
 export const JAW = [0, 4, 10, 17];
+
+const HA = [
+  '#....#....##..',
+  ...Array(2).fill('#....#...#..#.'),
+  ...Array(4).fill('#....#..#....#'),
+  '######..#....#',
+  '#....#..######',
+  ...Array(6).fill('#....#..#....#'),
+];
 const CELL = [20, 18],
   FACE = [64, 58],
   LETTERS = 20,
@@ -24,7 +32,7 @@ float ink(vec2 q){
   for(int k = 0; k < 4; k++){
     vec2 I = base + vec2(k & 1, k >> 1), C = I + .5; float s = uV2.w; if(apart){ C = mix(J*2. + 1., C, uV2.y); s *= mix(2., 1., uV2.y); } float thin = apart ? mix(.42, 1., clamp(uV2.y, 0., 1.)) : 1.; vec2 at = C - vec2(0., run); float b = 1., gone = uV1.x;
     if(first){ bool letter = I.x >= 0. && I.y >= 0. && I.x < 52. && I.y < 22. && texelFetch(uPa, ivec2(I) + ivec2(0, ${LETTERS}), 0).r > .5; if(!letter){ float up = clamp((I.y + .5 + 1.2*h12(I + 3.) - uV1.y)*.9, 0., 1.); if(up <= 0.) continue; s *= up; gone = 1.; } }
-    else if(uV2.x > 1.5 && uV3.y > 0.){ vec2 c = at - uV3.zw; b = mix(1., face(c), uV3.y); gone -= .21*step(.9, b)*uV3.y; float x = (length(c*vec2(1., .9)) - uV5.x)/uV5.z; s *= 1. + uV5.y*exp(-x*x); }
+    else if(uV2.x > 1.5 && uV3.y > 0.){ vec2 c = at - uV3.zw; b = mix(1., face(c), uV3.y); gone -= .24*step(.9, b)*uV3.y; float x = (length(c*vec2(1., .9)) - uV5.x)/uV5.z; s *= 1. + uV5.y*exp(-x*x); }
     vec2 d = P - C; if(shiver > 0.){ vec3 j = vec3(h12(I*1.7 + uV1.w), h12(I.yx*2.3 + uV1.w + 9.), h12(I*3.1 + uV1.w*1.3)) - .5; d -= j.xy*2.*shiver; float a = j.z*7.*shiver, c = cos(a), e = sin(a); d *= uV0.zw; d = vec2(d.x*c + d.y*e, d.y*c - d.x*e)/uV0.zw; }
     vec2 g = floor((d/s + .5)*vec2(${CELL[0]}., ${CELL[1]}.)); if(g.x < 0. || g.y < 0. || g.x >= ${CELL[0]}. || g.y >= ${CELL[1]}.) continue; if(texelFetch(uPa, ivec2(g), 0).g <= 1. - gone) best = max(best, b*thin);
   } return best;
@@ -36,11 +44,8 @@ export async function laugh(S, o = {}) {
     H = FACES + FACE[1],
     px = new Uint8Array(W * H * 4),
     put = (x, y, r, g, a = 255) => px.set([r, g, 0, a], (y * W + x) * 4),
-    G = glyph('哈'),
     ink = [];
-  G.rows.forEach((r, y) => {
-    for (let i = 0; i < 16; i++) if (r & (1 << (15 - i))) ink.push([i + 2, y + 1]);
-  });
+  HA.forEach((r, y) => [...r].forEach((c, i) => c === '#' && ink.push([i + 3, y + 2])));
   const d = Array.from({ length: CELL[0] * CELL[1] }, (_, i) =>
       Math.min(...ink.map(([x, y]) => Math.hypot(x - (i % CELL[0]), y - Math.floor(i / CELL[0])))),
     ),

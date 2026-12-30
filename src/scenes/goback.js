@@ -1,5 +1,6 @@
 import { E, clamp, lerp, norm, sstep, spring, wander } from '../engine/anim.js';
 import { END as SWALLOWED } from './spared.js';
+import { spread } from '../ui/pix.js';
 import { MEETS, LIGHT, STOP, ROOM, TURNS, BLACK } from './ending.js';
 
 export const START = SWALLOWED;
@@ -70,18 +71,39 @@ const TALK = [
     [15.2, 17.5, '……我明白了……'],
     [17.7, 19.5, '那么，就这样吧。'],
   ],
+  TOLD = [
+    ['This is the barrier.'],
+    ['This is what keeps us all', 'trapped underground.'],
+    ['If... If by chance you have', 'any unfinished business...'],
+    ['Please do what you must.'],
+    ['... ... I see...'],
+    ['This is it, then.'],
+  ],
   BREATH = { '，': 0.12, '。': 0.22, '…': 0.09, '、': 0.1 };
-export const SAYS = TALK.map(([a, b, ...s]) => {
+export const SAYS = TALK.map(([a, b, ...s], i) => {
   let t = ROOM + a;
   const times = [...s.join('')].map((c) => {
     const x = t;
     t += 0.05 + (BREATH[c] || 0);
     return x;
   });
-  return { t0: ROOM + a, t1: ROOM + b, s, times };
+  return {
+    t0: ROOM + a,
+    t1: ROOM + b,
+    s,
+    times,
+    en: TOLD[i],
+    shows: spread(TOLD[i], s, times),
+  };
 });
 
-export const ASKS = { t0: ROOM + 12.9, hand: ROOM + 13.0, picks: ROOM + 14.3, t1: ROOM + 15.0, s: ['继续', '回去'] };
+export const ASKS = {
+  t0: ROOM + 12.9,
+  hand: ROOM + 13.0,
+  picks: ROOM + 14.3,
+  t1: ROOM + 15.0,
+  s: ['Continue', 'Go back'],
+};
 
 export const REST = [640, 590],
   BREAST = [637, 657],

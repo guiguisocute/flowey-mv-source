@@ -17,10 +17,24 @@ vec4 draw(vec2 q){
   vec3 f = vec3(1., .05, .085)*R + vec3(.0, .62, .66)*C; if(R + C > 0.){ o = max(o*.4, f*(uV0.x < .5 ? 1.3 : 1.)); al = 1.; } o = mix(o, vec3(1., .96, .93)*al, uV2.z); return vec4(o*(uV2.z > 0. ? 1. : 1.), al);
 }`;
 
-export function order(S, lines) {
+export function order(S, lines, was = lines) {
   const L = lines.map((s) => line(S, s)),
-    at = L.flatMap((l, j) => Array.from({ length: l.n }, (_, i) => [j, l.ends[i], l.ends[i + 1]]));
-  return { L, n: at.length, at, text: lines.join('') };
+    at = [],
+    of = [];
+  let a = 0;
+  lines.forEach((l, j) => {
+    const w = was[j],
+      m = [...w].length,
+      e = L[j].n,
+      up = (i) =>
+        Array.isArray(w) ? (i ? w[i - 1] : 0) : m === e || i <= 2 ? i : 2 + Math.round(((i - 2) * (e - 2)) / (m - 2));
+    for (let i = 0; i < m; i++) {
+      at.push([j, L[j].ends[up(i)], L[j].ends[up(i + 1)]]);
+      of.push(a + up(i + 1));
+    }
+    a += e;
+  });
+  return { L, n: at.length, at, of, text: lines.join('') };
 }
 
 export function prompt(S, { w = 850, h = 190, dot = 3.6, order: o = 10.05 } = {}) {

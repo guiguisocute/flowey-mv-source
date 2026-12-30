@@ -39,6 +39,7 @@ export const when = (s) => START + s * SIX,
   since = (t) => (t - START) / SIX;
 
 export const SAID = ['> 背景换成无限吸气喉咙，', '  再挂块“请勿触摸”牌子。'],
+  EN = ['> bg: an inhaling throat,', '  and a DO NOT TOUCH sign.'],
   ENTER = 12,
   STROKES = Array.from({ length: 23 }, (_, i) => 0.9 + i * 0.466);
 const written = (s) => {
@@ -190,35 +191,18 @@ export const flower = (s) => {
 
 export const WAY = [
   [0, 320, 421],
-  [1.2, 320, 421],
-  [4.3, 240, 421],
-  [9.0, 240, 300],
-  [14.2, 374, 300],
-  [15.4, 374, 268],
-  [20.2, 500, 268],
-  [23.6, 500, 356],
-  [24.6, 500, 382],
-  [26.4, 454, 382],
-  [28.6, 402, 352],
-  [31.6, 324, 352],
-  [34.2, 256, 352],
-  [37.0, 256, 424],
-  [40.2, 340, 424, 1090],
-  [41.2, 340, 398, 1060],
-  [43.2, 392, 392, 910],
-  [44.2, 404, 396, 850],
-  [45.6, 372, 396, 874],
-  [47.2, 410, 396, 838],
-  [48.7, 378, 396, 868],
-  [50.2, 412, 396, 846],
-  [51.2, 390, 396, 860],
-  [52, 390, 396, 860],
-  [53.4, 372, 330, 1020],
+  [35.1, 320, 421],
+  [37.85, 391.5, 421],
+  [41.2, 391.5, 421],
+  [44.2, 384, 396, 850],
+  [46.0, 384, 396, 860],
+  [46.9, 366, 396, 860],
+  [48.2, 366, 396, 860],
+  [49.1, 384, 396, 860],
+  [52, 384, 396, 860],
+  [53.4, 368, 330, 1020],
   [55, 350, 366],
-  [58, 272, 366],
-  [59.8, 272, 412],
-  [63.4, 366, 412],
-  [66.0, 434, 412],
+  [64.4, 350, 366],
   [69.1, 470, 340, 932],
 ];
 const walk = (s) => {
@@ -283,9 +267,9 @@ const LENS = rig([
   [-1, { x: 640, y: 360, z: 0, zoom: 0.75 }],
   ...[
     [0, { zoom: 0.72, y: 352 }, 0.1, 0.5],
-    [1.5, { zoom: 0.76, y: 362 }, 0.5, 0.9],
-    [ENTER, { zoom: 0.79, y: 346 }, 0.14, 0.55],
-    [15, { zoom: 0.82, y: 340 }, 0.6, 1],
+    [1.5, { zoom: 0.75, y: 362 }, 0.5, 0.9],
+    [ENTER, { zoom: 0.762, y: 352 }, 0.14, 0.55],
+    [15, { zoom: 0.77, y: 356 }, 0.6, 1],
     [TEARS, { zoom: 0.67, y: 356 }, 0.13, 0.5],
     [28, { zoom: 0.73, y: 362 }, 0.5, 0.9],
     [32, { zoom: 0.72, y: 364 }, 0.4, 0.9],
@@ -517,114 +501,126 @@ export const sign = (s) => {
   };
 };
 
-const paced = (s0, v, P) => {
-    let t = s0;
-    return P.map((p, i) => {
-      if (i) t += Math.hypot(...p.map((x, j) => x - P[i - 1][j])) / v;
-      return [t, ...p];
-    });
-  },
-  along = (K) => (s) => {
-    const i = Math.min(
-        K.length - 2,
-        Math.max(
-          0,
-          K.findLastIndex((k) => s >= k[0]),
-        ),
+const along = (K) => (s) => {
+  const i = Math.min(
+      K.length - 2,
+      Math.max(
+        0,
+        K.findLastIndex((k) => s >= k[0]),
       ),
-      k = clamp((s - K[i][0]) / (K[i + 1][0] - K[i][0]));
-    return K[i].slice(1).map((v, j) => lerp(v, K[i + 1][j + 1], k));
-  };
+    ),
+    k = clamp((s - K[i][0]) / (K[i + 1][0] - K[i][0]));
+  return K[i].slice(1).map((v, j) => lerp(v, K[i + 1][j + 1], k));
+};
 
+const steps = (v, from, L) => {
+  const o = [from];
+  for (const [s, ...p] of L) {
+    const q = o.at(-1).slice(1);
+    o.push([s, ...q], [s + Math.hypot(...p.map((x, j) => x - q[j])) / v, ...p]);
+  }
+  return o;
+};
+
+const GULPED = [
+  [0, 40],
+  [44, 28],
+  [30, -16],
+  [-14, -28],
+  [-52, -4],
+  [-26, 34],
+  [20, 24],
+  [46, -14],
+  [6, -36],
+  [-36, -16],
+  [-20, 28],
+  [26, 20],
+];
+export const STRINGS = GULPED.slice(1).map((_, i) => 136 + 4 * i);
 const FALLS = along(
-    paced(129, 24.5, [
-      [0, 40],
-      [-58, 22],
-      [-44, -48],
-      [28, -60],
-      [72, -6],
-      [34, 54],
-      [-46, 56],
-      [-78, -8],
-      [-14, -30],
-      [50, -56],
-      [80, 12],
-      [20, 62],
-      [-56, 36],
-      [-40, -46],
-      [40, -58],
-      [66, 22],
-      [-6, 52],
-      [-66, 8],
-      [-20, -44],
-      [40, -20],
-      [24, 40],
-      [-40, 30],
-      [-30, -20],
-      [20, -26],
-      [30, 24],
-      [-10, 30],
-    ]),
+  steps(
+    24.5,
+    [129, ...GULPED[0]],
+    STRINGS.map((q, i) => [q - 2.2, ...GULPED[i + 1]]),
   ),
-  HELD = [
-    [180.6],
-    [183.6, -26, -52],
-    [186.3, 3, 6],
-    [188.4, -8, 3],
-    [190.2, 8, -5],
-    [192.4, -8, -6],
-    [194.4, 9, 3],
-    [196.4, -6, 8],
-    [198.6, 8, -8],
-    [200.6, -9, 0],
-    [202.6, 7, 7],
-    [204.6, -5, -8],
-    [206.8, 5, 5],
-    [208.6, 0, 0],
-    [211.0, 10, -34],
-    [212.4, 6, -14],
-    [215.0, 20, -62],
-    [216.4, 13, -38],
-    [219.0, 29, -92],
-    [220.2, 21, -66],
-    [LOOSE, 31, -100],
-    [PRESS, 38, -140],
-    [CUTS + 1, 36, -132],
-    [228, 8, -58],
-    [231, -58, -28],
-    [234, -30, 40],
-    [237, 44, 22],
-    [240, 66, 96],
-    ...paced(240, 24.5, [
-      [66, 96],
-      [128, 150],
-      [60, 196],
-      [-34, 176],
-      [-112, 128],
-      [-164, 172],
-      [-84, 206],
-      [10, 170],
-    ]).slice(1),
-  ];
+);
+
+export const HURLED = [231.4, 235, 238.4];
+const HELD = [
+  [180.6],
+  [182.9, 26, 20],
+  [184.4, 58, 2],
+  [186.3, 3, 6],
+  [188, 0, 2],
+  [189.4, 0, 2],
+  [190.1, -10, -1],
+  [190.9, -1, 2],
+  [192.6, -1, 2],
+  [193.3, 9, -3],
+  [194.1, 1, 2],
+  [196.4, 1, 2],
+  [197.1, -6, 5],
+  [198, 0, 2],
+  [208.6, 0, 0],
+  [211.0, 10, -34],
+  [212.4, 6, -14],
+  [215.0, 20, -62],
+  [216.4, 13, -38],
+  [219.0, 29, -92],
+  [220.2, 21, -66],
+  [LOOSE, 31, -100],
+  [PRESS, 38, -140],
+  [CUTS + 1, 36, -132],
+  [228.4, 10, -52],
+  ...steps(
+    24.5,
+    [228.4, 10, -52],
+    [
+      [HURLED[0] - 2.1, -36, -50],
+      [HURLED[1] - 2.1, -66, -16],
+      [HURLED[2] - 2.1, -55, 28],
+    ],
+  ).slice(1),
+  [239.4, -55, 28],
+  ...steps(
+    24.5,
+    [243.6, -40, 176],
+    [
+      [COUGHS[0] + 1.7, 6, 184],
+      [COUGHS[3] + 1.7, 50, 172],
+    ],
+  ),
+];
 HELD[0].push(...FALLS(HELD[0][0]));
 const DRIFTS = (s) => (s < HELD[0][0] ? FALLS(s) : along(HELD)(s));
+
+export const LICKS = [
+  [74.9, 180],
+  [80.6, 0],
+  [88.6, -140],
+];
 const HIDES = [69.1, OPENS],
   INSIDE = along(
-    paced(HIDES[0], 29.5, [
-      [-27, 18],
-      [24, 34],
-      [-68, -4],
-      [-38, -42],
-      [-62, 26],
-      [-20, -30],
-      [64, -10],
-      [48, -44],
-      [60, 34],
-      [10, 8],
-      [30, -14],
-      [-30, 6],
-    ]),
-  );
+    steps(
+      29.5,
+      [HIDES[0], -27, 18],
+      [
+        [73.3, 20, 10],
+        [78.7, -27, -10],
+        [86.7, 24, 24],
+      ],
+    ),
+  ),
+  WARNS = 3.9;
+
+const MEANT = LICKS.map(([q]) => {
+  const S = sign(q),
+    n = V.cross(S.ex, S.ey),
+    [x, y] = INSIDE(q - WARNS),
+    d = [837 + x - S.c[0], 455 + y - S.c[1], 0];
+  d[2] = -(d[0] * n[0] + d[1] * n[1]) / n[2];
+  return [V.dot(d, S.ex), V.dot(d, S.ey)];
+});
 
 export const onSign = (S, x, y, z = 0) => V.add(V.add(V.add(S.c, S.ex, x), S.ey, y), V.cross(S.ex, S.ey), z);
 
@@ -655,9 +651,9 @@ const bare = (() => {
       const p = shelter(HIDES[1]);
       return along([
         [HIDES[1], ...p],
-        [92.1, ...at(470, 352, 1070)],
-        [94.2, ...at(384, 402, 1100)],
-        [96.4, ...at(436, 376, 1060)],
+        [92.0, ...p],
+        [94.4, ...at(384, 402, 1100)],
+        [95.4, ...at(384, 402, 1100)],
         [99.6, ...at(470, 330, 1000)],
       ]);
     })();
@@ -697,11 +693,14 @@ const TORCH = 520,
   BORN = 1.2,
   DIES = 7.3,
   OPEN = OPENS,
-  FOUND = 68.8;
+  FOUND = 68.8,
+  LATE = 1.1;
 
 const aimed = (s, k, b) => {
-  const x = norm(s, b + BORN, FOUND);
-  if (b === 64 && s < FOUND) return at(lerp(190, 440, x ** 0.9), lerp(440, 392, x), lerp(1060, 850, x));
+  if (b === 64 && s < FOUND) {
+    const [x, y] = heartOf(s - LATE);
+    return at(x, y + 10, lerp(1060, 850, sstep(x, 356, 424)));
+  }
   const g = sign(Math.min(s, OPEN));
   return V.add(V.add(g.c, g.ex, (k ? 50 : -50) + 46 * Math.sin(s * 1.9 + k * 2)), g.ey, 18 * Math.sin(s * 2.7 + k));
 };
@@ -710,7 +709,7 @@ export const RIPS = [99.4, 101.4];
 
 export const torch = (k, s) => {
   const P = STOCK[k],
-    b = BURSTS.findLast((q) => q[1] === k && s >= q[0] - 0.6),
+    b = BURSTS.findLast((q) => q[1] === k && s >= q[0] - (q[0] === 64 ? 1.4 : 0.6)),
     rest = (REST[k] * Math.PI) / 180,
     away = 1 - spring((s - 62.2 - 0.8 * k) * SIX, 0.3, 0.6),
     base = [P[0] + (k ? 330 : -330) * away, P[1] - 120 * away, P[2]];
@@ -720,7 +719,7 @@ export const torch = (k, s) => {
     const x = s - b[0],
       Q = aimed(clamp(s, b[0] + BORN, b[0] + DIES), k, b[0]),
       g = Math.atan2(Q[1] - P[1], Q[0] - P[0]),
-      on = spring((x + 0.6) * SIX, 0.16, 0.6) * (1 - E.io(norm(x, DIES, DIES + 2)));
+      on = spring((x + (b[0] === 64 ? 1.4 : 0.6)) * SIX, 0.16, 0.6) * (1 - E.io(norm(x, DIES, DIES + 2)));
     a = lerp(rest, g, on);
     near_ = lerp(0.15, 0.42, on);
   }
@@ -748,7 +747,7 @@ const stub = (T, eye, k) => {
 };
 
 export const FIRE = BURSTS.flatMap(([b, k], n) =>
-  Array.from({ length: b === 64 ? 78 : 104 }, (_, i) => {
+  Array.from({ length: b === 64 ? 88 : 104 }, (_, i) => {
     const g = (j) => hash(i * 3.7 + n * 41 + j),
       born = b + BORN + (b === 64 ? i * 0.078 : i * 0.0585),
       N = torch(k, born).mouth,
@@ -756,18 +755,6 @@ export const FIRE = BURSTS.flatMap(([b, k], n) =>
     return { born, k, N, Q, hit: born >= FOUND && born + 1.6 < OPEN + 0.2, g: [g(4), g(5), g(6), g(7)] };
   }),
 );
-
-const LICKS = [
-  [71.4, 160],
-  [73.6, 0],
-  [75.6, 48],
-  [77.6, -38],
-  [79.4, 90],
-  [81.6, 180],
-  [83.6, 134],
-  [85.6, -142],
-  [87.4, 180],
-];
 
 export const flame = (f, s) => {
   const a = s - f.born;
@@ -787,12 +774,14 @@ export const flame = (f, s) => {
   if (a >= T1 + T2 + T3) return null;
   const S = sign(s),
     on = (x, y, z) => V.add(V.add(V.add(S.c, S.ex, x), S.ey, y), V.cross(S.ex, S.ey), z),
-    hx = clamp(V.dot(V.add(f.Q, S.c, -1), S.ex), -80, 80),
-    hy = clamp(V.dot(V.add(f.Q, S.c, -1), S.ey), -50, 50);
+    there = f.born + T1 + T2,
+    l = LICKS.findIndex((q) => there > q[0] - WARNS && there < q[0] + 0.3),
+    wide = l >= 0 && g3 < 0.6,
+    h = [clamp(V.dot(V.add(f.Q, S.c, -1), S.ex), -80, 80), clamp(V.dot(V.add(f.Q, S.c, -1), S.ey), -50, 50)],
+    [hx, hy] = wide ? MEANT[l].map((v, i) => v + 0.3 * h[i]) : h;
   if (a < T1) return { p: V.mix(f.N, on(hx, hy, -30), a / T1), s: lerp(20, 74, a / T1), age: 0.1 * (a / T1) };
-  const l = LICKS.find((q) => Math.abs(f.born + T1 + T2 * 0.8 - q[0]) < 0.9),
-    wide = l && g3 < 0.42,
-    phi = wide ? ((l[1] + 50 * (g0 - 0.5)) * Math.PI) / 180 : g0 * 2 * Math.PI,
+  const licks = wide && there > LICKS[l][0] - 0.6,
+    phi = wide ? ((LICKS[l][1] + 50 * (g0 - 0.5)) * Math.PI) / 180 : g0 * 2 * Math.PI,
     cx = Math.cos(phi),
     cy = Math.sin(phi),
     R = Math.min(
@@ -800,13 +789,17 @@ export const flame = (f, s) => {
       cy > 0 ? (79 - hy) / cy : (-79 - hy) / (cy || -1e-6),
     ),
     w = (a - T1) / T2,
-    r = R * (wide ? 1.12 : 1.02) + (wide ? 46 : 14 + 20 * g1),
-    k = Math.min(w, 1),
-    rr = r * k ** 0.75,
-    e = on(hx + cx * rr, hy + cy * rr, lerp(-26, wide ? 34 : 6, sstep(rr / R, 0.96, 1.2)));
+    x = Math.max(0, a - T1 - T2) / T3;
+
+  const over = licks ? E.io(norm(w, 0.6, 1)) * (1 - E.io(norm(x, 0.05, 0.42))) : 0,
+    r = licks
+      ? (R + 34) * Math.min(1, w / 0.6) ** 0.75 - 88 * over
+      : (R * (wide ? 1.12 : 1.02) + (wide ? 46 : 14 + 20 * g1)) * Math.min(w, 1) ** 0.75,
+    z = licks ? lerp(-26, 10, sstep(w, 0.42, 0.6)) + 34 * over : lerp(-26, wide ? 34 : 6, sstep(r / R, 0.96, 1.2)),
+    e = on(hx + cx * r, hy + cy * r, z),
+    gone_ = licks ? norm(x, 0.42, 1) : x;
   if (w < 1) return { p: e, s: lerp(74, wide ? 58 : 50, w) * (0.85 + 0.3 * g2), age: 0.1 + 0.36 * w ** 1.6 };
-  const x = (a - T1 - T2) / T3;
-  return { p: V.mix(e, MOUTH, E.in(x)), s: lerp(50, 26, x), age: 0.46 + 0.54 * x };
+  return { p: V.mix(e, MOUTH, E.in(gone_)), s: lerp(wide ? 58 : 50, 26, gone_), age: 0.46 + 0.54 * x };
 };
 
 export const BLOWS = [
@@ -862,21 +855,13 @@ const eaten = (f, from, to) => {
 const { near, aside } = road({ heart, lens, half: (f) => HALF[f.k], a: 0, b: 256 }),
   polar = (a, R, y = 214.7) => [320 + R * Math.cos(a * RAD), y + R * Math.sin(a * RAD), ZH];
 
-export const STARS = Array.from({ length: 13 }, (_, i) => 32.2 + 0.4 * i)
-  .flatMap((s0, i) =>
-    [0, 1, 2, 3, 4].map((m) => {
-      const g = (k) => hash(i * 7.3 + m * 3.1 + k);
-      return aside(
-        (d) => {
-          const w = carried(s0, 0, polar(90 + 72 * m + 15 * i + d, 150 + 90 * g(1)), 1 + 0.12 * (g(2) - 0.5));
-          return { k: 'star', s0, at: w, gone: eaten(w, 40, 60), size: 0.95 + 0.25 * g(3), i: i * 5 + m };
-        },
-        5,
-        9 * g(4),
-      );
-    }),
-  )
-  .filter(Boolean);
+export const STARS = Array.from({ length: 13 }, (_, i) => 32.2 + 0.4 * i).flatMap((s0, i) =>
+  [0, 1, 2, 3, 4].map((m) => {
+    const g = (k) => hash(i * 7.3 + m * 3.1 + k),
+      w = carried(s0, 0, polar(90 + 72 * m + 15 * i, 150 + 90 * g(1)), 1 + 0.12 * (g(2) - 0.5));
+    return { k: 'star', s0, at: w, gone: eaten(w, 40, 60), size: 0.95 + 0.25 * g(3), i: i * 5 + m };
+  }),
+);
 export const FLIES = Array.from({ length: 24 }, (_, i) => {
   const g = (k) => hash(i * 5.7 + k + 40),
     s0 = 40.2 + 3.0 * (i / 24);
@@ -938,14 +923,41 @@ export const STORM = Array.from({ length: 124 }, (_, i) => {
   );
 }).filter(Boolean);
 
-export const DRAWN = Array.from({ length: 24 }, (_, i) => 128.6 + 2 * i)
+export const AIMED = STRINGS.flatMap((hit, i) => {
+  const p = FALLS(hit - 3.4),
+    to = GULPED[i + 1],
+    a =
+      Math.atan2(to[1] - p[1], to[0] - p[0]) +
+      ((p[1] * (to[0] - p[0]) - p[0] * (to[1] - p[1]) < 0 ? -1 : 1) * Math.PI) / 2,
+    v = 200;
+  return Array.from({ length: 5 }, (_, j) => {
+    const h = hit + 0.3 * j;
+    return {
+      k: 'star',
+      young: 1,
+      s0: h - 4.5,
+      hit: h,
+      gone: h + 7.4,
+      size: 1.02 + 0.2 * hash(i * 3.7 + j * 1.9),
+      i: i * 7 + j,
+      at: (s) => {
+        const q = v * (h - s),
+          u = q > 0 ? (62 * q) / 900 : 0,
+          k = q > 0 ? 1 : lerp(1, 0.35, clamp(-q / 1400)),
+          [x, y] = aslant(s, p[0] * k + u * Math.cos(a), p[1] * k + u * Math.sin(a));
+        return [x, y, depth(s) + q, 1 + 0.06 * (s - h)];
+      },
+    };
+  });
+});
+export const DRAWN = Array.from({ length: 12 }, (_, i) => 130.6 + 4 * i)
   .filter((q) => q < 175)
   .flatMap((s0, i) =>
     [0, 1, 2, 3, 4].map((m) => {
       const g = (k) => hash(i * 5.3 + m * 2.9 + k + 200),
         v = 230 + 40 * g(1),
         pass = s0 + 900 / v,
-        R = 96 + 74 * g(2);
+        R = 128 + 56 * g(2);
       for (let k = 0; k < 40; k++) {
         const d = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 5,
           a = (90 + 72 * m + 23 * i + 10 * (g(3) - 0.5) + d) * RAD,
@@ -971,12 +983,34 @@ export const DRAWN = Array.from({ length: 24 }, (_, i) => 128.6 + 2 * i)
   )
   .filter(Boolean);
 
-export const THROWN = Array.from({ length: 15 }, (_, i) => 225.4 + 0.82 * i)
+export const HURLS = HURLED.flatMap((hit, i) => {
+  const p = DRIFTS(hit - 3.2),
+    v = 430;
+  return Array.from({ length: 5 }, (_, j) => {
+    const h = hit + 0.3 * j;
+    return {
+      k: 'star',
+      young: 1,
+      s0: h - 3.9,
+      hit: h,
+      gone: h + 2.3,
+      size: 1.02 + 0.2 * hash(i * 4.1 + j * 2.3),
+      i: i * 9 + j,
+      at: (s) => {
+        const q = v * (s - h),
+          k = q < 0 ? lerp(1, 0.12, clamp(-q / 1680)) : 1 + q / 700,
+          [x, y] = aslant(s, p[0] * k, p[1] * k);
+        return [x, y, depth(s) + q, 1 + 0.1 * (s - h)];
+      },
+    };
+  });
+});
+export const THROWN = Array.from({ length: 13 }, (_, i) => 225.4 + 0.95 * i)
   .flatMap((s0, i) =>
     [0, 1, 2, 3, 4].map((m) => {
       const g = (k) => hash(i * 6.7 + m * 3.3 + k + 300),
         v = 400 + 90 * g(1),
-        R = 90 + 150 * g(2);
+        R = 118 + 122 * g(2);
       for (let k = 0; k < 40; k++) {
         const d = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 5,
           a = (90 + 72 * m - 31 * i + 12 * (g(3) - 0.5) + d) * RAD,
@@ -1001,6 +1035,27 @@ export const THROWN = Array.from({ length: 15 }, (_, i) => 225.4 + 0.82 * i)
   )
   .filter(Boolean);
 
+export const SPAT = [COUGHS[0], COUGHS[3]].flatMap((s0, n) => {
+  const Q = heart(s0),
+    v = 350;
+  return [0, -1, 1, 0, -1, 1].map((m, j) => {
+    const b = s0 + 0.13 * j,
+      q = [Q[0] + 13 * m, Q[1] + 4 * Math.abs(m)];
+    return {
+      k: 'star',
+      young: 1,
+      s0: b,
+      hit: b + (Q[2] - MOUTH[2]) / v,
+      gone: b + 6,
+      size: 1.0 + 0.2 * hash(n * 3.1 + j),
+      i: j + 5 * n,
+      at: (s) => {
+        const u = ((s - b) * v) / (Q[2] - MOUTH[2]);
+        return [lerp(MOUTH[0], q[0], u), lerp(MOUTH[1], q[1], u) + 60 * u * (u - 1), MOUTH[2] + (s - b) * v, u];
+      },
+    };
+  });
+});
 export const CHOKED = COUGHS.flatMap((s0, n) =>
   Array.from({ length: 13 }, (_, i) => {
     const g = (k) => hash(n * 17.3 + i * 4.1 + k + 400),
@@ -1040,7 +1095,7 @@ const SITS = Array.from({ length: 14 }, (_, i) => {
     s0: 15.4 + 0.42 * i,
     a: 360 * ((i * 0.618) % 1),
     r: 0.25 + 0.6 * g(1),
-    o: at(...polar(200 * ((i * 0.618) % 1) - 10, 330 + 60 * g(2), 240), 1750),
+    o: at(...polar(((i * 0.618) % 1 < 0.5 ? 10 : 70) + 100 * ((i * 0.618) % 1), 330 + 60 * g(2), 240), 1750),
     turn: 6 * g(3),
     size: 0.28 + 0.08 * g(4),
   };
@@ -1199,7 +1254,7 @@ async function build(S) {
     petals = await blooms(S, inner, { order: 10.2 }),
     blade = slash(S),
     box = prompt(S, { w: 890, h: 204 }),
-    TEXT = order(S, SAID),
+    TEXT = order(S, EN, SAID),
     glass = { over: true, order: 60 },
     flat = 'vec4 draw(vec2 q){ return vec4(uV0.rgb, 1.); }',
     W = 96;
@@ -1413,7 +1468,7 @@ async function build(S) {
       bloom.set(F ? [F] : []);
 
       const ez = eyeAt(s)[2];
-      for (const f of [...STARS, ...DRAWN, ...THROWN, ...CHOKED]) {
+      for (const f of [...STARS, ...DRAWN, ...AIMED, ...THROWN, ...HURLS, ...CHOKED, ...SPAT]) {
         if (f.k !== 'star') continue;
         if (!lives(f, s)) continue;
         const p = way(f, s);
@@ -1762,7 +1817,7 @@ async function build(S) {
               torn: 0.03 + 0.6 * Math.exp(-fresh / 0.05) * (s < ENTER ? 1 : 0),
               cursor: s < ENTER || Math.floor(t * 6) % 2 ? 1 : 0,
               red: 0.8 * Math.exp(-fresh / 0.05),
-              y: 268 + 6 * hard + lerp(0, 334, down) + 14 * kick(Math.max(0, (s - ENTER - 0.9) * SIX), 0.14, 0.2),
+              y: 268 + 6 * hard + lerp(0, 262, down) + 14 * kick(Math.max(0, (s - ENTER - 0.9) * SIX), 0.14, 0.2),
               s: lerp(1, 0.7, down),
               r: -2.5 * down,
               z: 200,

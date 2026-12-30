@@ -2,7 +2,7 @@ import { E, bar as B, SIX, clamp, lerp, norm, sstep, hash, last, kick, spring, s
 import { giant, FACE as PIC } from '../ui/giant.js';
 import { abyss } from '../ui/abyss.js';
 import { body, EYES } from '../ui/body.js';
-import { sprite, text, typing, shown, SOUL } from '../ui/pix.js';
+import { sprite, text, typing, shown, SOUL, spread } from '../ui/pix.js';
 import { SHOTS } from '../data/shots.js';
 import { PAUSE, TAPE } from '../ui/light.js';
 import { flicker } from '../ui/hurt.js';
@@ -82,59 +82,53 @@ export const GOAL = 116,
   ACROSS = 2.6,
   WAY = [
     [0, 0, 0],
-    [5.2, 0, 0],
-    [8.2, 102, 0],
-    [10.8, 14, 1],
-    [12.6, -47, 1],
-    [15.2, 41, 0],
-    [17, 102, 0],
-    [21, -34, 0],
-    [23.6, 54, -1],
-    [25.5, 119, -1],
-    [29.1, -3, -1],
-    [31.7, -91, 0],
-    [33.3, -37, 0],
-    [35.9, 51, 1],
-    [38, 122, 1],
-    [41.2, 13, 1],
-    [43.8, -75, 0],
-    [45, -34, 0],
-    [47.6, 54, -1],
-    [49.2, 0, -1],
-    [51.8, -88, 0],
-    [53.8, -156, 0],
-    [61.8, 116, 0],
-    [67.3, 116, 0],
-    [STRUCK, -44, 0],
+    [21.3, 0, 0],
+    [23.9, 0, -1],
+    [28.8, 0, -1],
+    [31.4, 0, 0],
+    [33.0, 0, 0],
+    [35.6, 0, 1],
+    [41.2, 0, 1],
+    [43.8, 0, 0],
+    [45.4, 0, 0],
+    [48.0, 0, -1],
+    [48.9, 0, -1],
+    [51.5, 0, 0],
+
+    [59.2, 0, 0],
+    [61.8, 88, 0],
+    [68.1, 88, 0],
+    [STRUCK, -44.6, 0],
     [74.4, -170, 1],
-    [75.2, -170, 1],
-    [77.3, -99, 1],
-    [79.9, -11, 0],
-    [81.4, 40, 0],
-    [84, -48, -1],
-    [85.4, 0, -1],
-    [88, -88, 0],
-    [88.3, -78, 0],
-    [90.9, 10, -1],
-    [93, 81, -1],
-    [95.6, 169, 0],
-    [96.6, 135, 0],
-    [99.2, 47, 1],
-    [100.9, 105, 1],
-    [103.5, 17, 0],
-    [106.5, 119, 0],
-    [110.5, -17, 0],
-    [112.9, 65, 0],
-    [116.2, -47, 0],
-    [117.3, -47, 0],
-    [THROUGH, 44, 0],
-    [THROUGH + 0.85, 44, 0],
-    [THROUGH + 1.9, -40, 0],
-    [123.4, -40, 0],
+
+    [77.8, -170, 1],
+    [80.4, -82, 0],
+    [82.0, -82, 0],
+    [84.6, -82, -1],
+    [85.7, -82, -1],
+    [88.3, -82, 0],
+
+    [89.4, -82, 0],
+    [92.0, 6, -1],
+    [92.7, 30, -1],
+    [95.3, 118, 0],
+    [97.6, 118, 0],
+    [100.2, 30, 1],
+    [100.8, 30, 1],
+    [103.4, -58, 0],
+
+    [111.3, -58, 0],
+    [113.7, 24, 0],
+    [117.3, 24, 0],
+    [THROUGH, GOAL, 0],
+    [THROUGH + 0.85, GOAL, 0],
+    [THROUGH + 1.9, 32, 0],
+    [125.5, 32, 0],
     [CATCH, GOAL, 0],
-    [FULL + 2.8, GOAL, 0],
-    [172.8, GOAL + 136, 0],
-    [SNOW, GOAL - 517, 0],
+
+    [170.4, GOAL, 0],
+    [173.9, GOAL + 119, 0],
+    [SNOW, GOAL - 496, 0],
   ];
 export const REST = 19,
   DEEP = 20;
@@ -196,17 +190,17 @@ export const taped = (s) => {
   },
   slowed = (s) => 1 - speed(s);
 
-const PASS = { [STRUCK]: 57.5, 80: -55, 84: -7, 88: -47 };
+const PASS = { [STRUCK]: 103, 80: -37.5, 84: 10.5, 88: -29.5 };
 
 export const EDITS = [
-  ['阳光', '杀光', 0, STRUCK, 64, 65.3, 67.2, 68],
-  ['牵手', '凶手', 1, 80, 75.3, 76, 76.9, 77.2],
-  ['礼物', '怪物', 0, 84, 79.6, 80.2, 81, 81.3],
-  ['家人', '仇人', -1, 88, 83.7, 84.3, 85, 85.3],
+  ['LIGHT', 'FIGHT', 0, STRUCK, 64, 65.3, 67.2, 68],
+  ['WARM', 'HARM', 1, 80, 75.3, 76, 76.9, 77.2],
+  ['PLAY', 'SLAY', 0, 84, 79.6, 80.2, 81, 81.3],
+  ['MATE', 'HATE', -1, 88, 83.7, 84.3, 85, 85.3],
 ].map(([was, now, line, hit, a, b, c, d]) => ({ was, now, line, hit, a, b, c, d, at: ran(hit) + PASS[hit] }));
 
 export const ACTS = [
-  [-1, 95, 290],
+  [-1, 94, 290],
   [1, 100, 498],
   [0, CATCH, GOAL + 76],
 ].map(([line, s, x]) => ({ line, s, at: ran(s) + x }));
@@ -214,7 +208,7 @@ export const ACTS = [
 export const WIPES = [
   [
     [90.4, -1100],
-    [92.5, -300],
+    [91.3, -560],
     [94.0, -20],
     [94.9, 150],
     [95.6, 420],
@@ -233,11 +227,11 @@ export const CHASE = [
     [105.6, -1400],
     [110, -430],
     [113, -230],
-    [116.2, -150],
-    [118, -112],
-    [121.7, -78],
-    [123.4, -74],
-    [CATCH, -260],
+    [116.2, -78],
+    [118, -40],
+    [121.7, -6],
+    [123.4, -2],
+    [CATCH, -188],
   ],
   EDGE = -430;
 const wiped = (s) => (s < WIPES[0][0][0] ? -1e6 : s > WIPES[0].at(-1)[0] ? 1e6 : at_(WIPES[0], s)),
@@ -247,55 +241,62 @@ const wiped = (s) => (s < WIPES[0][0][0] ? -1e6 : s > WIPES[0].at(-1)[0] ? 1e6 :
 const pen = (q, s) =>
   s < q.a + 0.35 ? 1 : s < q.b ? 1 - norm(s, q.a + 0.35, q.b) : s < q.b + 0.35 ? 0 : norm(s, q.b + 0.35, q.c);
 
-export const WRITTEN = [
-    [-3, '█抱着███走进村庄。'],
-    [-2, '他们尖叫着：██！██！'],
-    [-1, '█████。他们杀了█。'],
-    [0, '我恨人类'],
+export const PENNED = 0.62,
+  WRITTEN = [
+    [-3, '█ CARRIED █████ TO THE VILLAGE.'],
+    [-2, 'THEY SCREAMED: ███████! ██████!'],
+    [-1, '███████████. THEY KILLED ██.'],
+    [0, 'I HATE THEM'],
   ],
-  CREED = '不是杀人就是被杀。';
+  CREED = 'KILL OR BE KILLED. ';
 
 export const WAYS = {
-  16: [0, '尖叫', '怪物'],
-  20: [0, '凶手', '围攻'],
-  24: [-1, '流血', '没██'],
-  28: [-1, '██', '化灰'],
-  32: [0, '人类', '骗子'],
-  36: [1, '血债', '血偿'],
-  40: [1, '屠村', '陪葬'],
-  44: [0, '杀人', '被杀'],
-  48: [-1, '报仇', '活该'],
-  52: [0, '杀光', '人类'],
+  16: [0, ['SCREAMS', -101], ['MONSTER', 101]],
+  20: [0, ['KILLER', -73], ['BLOWS', 30]],
+  24: [-1, ['WOUNDED', 101], ["DIDN'T ██", 0]],
+  28: [-1, ['████', 0], ['DUST', 0]],
+  32: [0, ['HUMANS', 40], ['LIAR', -17]],
+  36: [1, ['BLOOD', 0], ['DEBT', 17]],
+  40: [1, ['SLAUGHTER', 0], ['GRAVES', -30]],
+  44: [0, ['KILL', -17], ['KILLED', 73]],
+  48: [-1, ['WRATH', 45], ['DESERVED', 60]],
+  52: [0, ['KILL ALL', 130], ['HUMANS', 73]],
 };
 const WORDS = (() => {
   const L = [],
     put = (w, line, at, o = {}) => L.push({ w, line, at, ...o }),
-    begins = (w, line, x, o) => put(w, line, x + ((w.length - 1) / 2) * WIDE, o),
-    LEFT = -4 * WIDE;
+    begins = (w, line, x, o = {}) => put(w, line, x + ((w.length - 1) / 2) * WIDE * (o.small ?? 1), o),
+    LEFT = EDGE + 14;
   for (const [k, [free, ...two]] of Object.entries(WAYS))
-    [-1, 0, 1].filter((j) => j !== free).forEach((j, i) => put(two[i], j, ran(+k) + 24 * i, { beat: +k }));
-  for (const [line, w] of WRITTEN) begins(w, line, LEFT);
+    [-1, 0, 1]
+      .filter((j) => j !== free)
+      .forEach((j, i) => put(two[i][0], j, ran(+k) + 24 * i + two[i][1], { beat: +k }));
+  for (const [line, w] of WRITTEN) begins(w, line, LEFT, { small: PENNED });
 
   for (let r = 3; r <= 7; r++)
-    for (let i = 0, from = r === 3 ? 12 : 0, w = CREED.slice((r * 4) % 9) + CREED.slice(0, (r * 4) % 9); i < 15; i++)
-      begins(w, -r, LEFT + (from + 9 * i) * WIDE, { far: r });
+    for (
+      let i = 0, n = CREED.length, from = r === 3 ? 22 : 0, w = CREED.slice((r * 7) % n) + CREED.slice(0, (r * 7) % n);
+      i < 13;
+      i++
+    )
+      begins(w, -r, LEFT + (from + n * i) * WIDE, { far: r });
   return L;
 })();
 export { WORDS };
 
 export const RING = [
-  ['怪物', '礼物', -2, -190, 1, 130.2],
-  ['滚开', '盛开', -2, 330, 1, 131.0],
-  ['杀光', '阳光', 2, -42, -1, 131.6],
-  ['骗子', '孩子', 2, 194, 1, 132.2],
-  ['凶手', '牵手', -1, -160, -1, 132.8],
-  ['仇人', '家人', -1, 76, 1, 133.4],
-  ['报仇', '报恩', -1, 312, 1, 134.0],
-  ['异类', '同类', 1, -160, -1, 134.6],
-  ['杀人', '救人', 1, 76, 1, 135.1],
-  ['谎言', '诺言', 1, 312, 1, 135.6],
-  ['活该', '活着', 0, -150, -1, 139.5],
-  ['血海', '花海', 0, 302, 1, 139.55],
+  ['DREAD', 'DREAM', -2, -190, 1, 130.2],
+  ['BLOOD', 'BLOOM', -2, 330, 1, 131.0],
+  ['FIGHT', 'LIGHT', 2, -70, -1, 131.6],
+  ['SLAY', 'PLAY', 2, 230, 1, 132.2],
+  ['HARM', 'WARM', -1, -194, -1, 132.8],
+  ['HOLE', 'HOME', -1, 76, 1, 133.4],
+  ['CAGE', 'CARE', -1, 346, 1, 134.0],
+  ['HATE', 'MATE', 1, -194, -1, 134.6],
+  ['HELL', 'HELP', 1, 76, 1, 135.1],
+  ['LOSE', 'LOVE', 1, 346, 1, 135.6],
+  ['FLEE', 'FREE', 0, -172, -1, 139.5],
+  ['SCAR', 'STAR', 0, 324, 1, 139.55],
 ].map(([bad, good, line, x, side, at]) => ({
   bad,
   good,
@@ -311,26 +312,26 @@ export const TURNED = RING.map((q, i) => [i, Math.hypot(q.x - 76, q.line * 170)]
   .reduce((o, [i], n) => ((o[i] = HELP + 0.5 + 0.27 * n), o), []);
 
 const LOVE = [
-  '阳光',
-  '花海',
-  '回家',
-  '拥抱',
-  '孩子',
-  '朋友',
-  '牵手',
-  '礼物',
-  '原谅',
-  '盛开',
-  '家人',
-  '一起',
-  '活着',
-  '诺言',
-  '同类',
-  '希望',
+  'LIGHT',
+  'BLOOM',
+  'HOME',
+  'HUGS',
+  'CHILD',
+  'DREAM',
+  'WARM',
+  'GIFT',
+  'MERCY',
+  'SMILE',
+  'KIND',
+  'SAVE',
+  'LIFE',
+  'TRUST',
+  'MATE',
+  'HOPE',
 ];
 export const CITY = [-7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4].flatMap((r) =>
   Array.from({ length: 10 }, (_, i) => {
-    const x = GOAL + 76 + (i - 4.5) * 268 + 90 * (hash(r * 7.3) - 0.5) + 30 * (hash(i * 3.1 + r) - 0.5),
+    const x = GOAL + 76 + (i - 4.5) * 336 + 90 * (hash(r * 7.3) - 0.5) + 30 * (hash(i * 3.1 + r) - 0.5),
       y = r * LINE;
     return {
       w: LOVE[Math.floor(hash(r * 11.9 + i * 5.7) * LOVE.length)],
@@ -342,18 +343,18 @@ export const CITY = [-7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4].flatMap((r) =>
 );
 
 export const TAKEN = [
-  '活着',
-  '花海',
-  '家人',
-  '救人',
-  '牵手',
-  '报恩',
-  '同类',
-  '诺言',
-  '孩子',
-  '礼物',
-  '盛开',
-  '阳光',
+  'FREE',
+  'STAR',
+  'HOME',
+  'HELP',
+  'WARM',
+  'CARE',
+  'MATE',
+  'LOVE',
+  'PLAY',
+  'DREAM',
+  'BLOOM',
+  'LIGHT',
 ].map((w, i) => [RING.findIndex((q) => q.good === w), HEALS[i]]);
 
 const GREEN = [0.018, 0.3, 0.07],
@@ -372,9 +373,10 @@ const GREEN = [0.018, 0.3, 0.07],
 export const tall = (s) => (s < UP ? 1.2 : lerp(1.2, DEEP, spring((s - UP) * SIX, 0.26, 0.42)));
 
 export const BROKEN = [
-  ['偿', THROUGH, 96.5],
-  ['命', THROUGH + 0.85, 208.7],
-].map(([ch, s, x]) => ({ ch, s, at: ran(THROUGH) + x }));
+    ['DE', THROUGH, GOAL + 63.05],
+    ['AD', THROUGH + 0.85, GOAL + 175.25],
+  ].map(([w, s, x]) => ({ w, s, at: ran(THROUGH) + x })),
+  PAIR = (i) => (i - 0.5) * 56.1;
 
 const HEAVY_ = 2600,
   flown = (d, w) => {
@@ -400,43 +402,45 @@ const DUST = new Map(),
     });
     DUST.set(
       q,
-      dots(q.ch).flatMap(([a, b], i) =>
-        [0, 1].map((n) => {
-          const fast = pace(q.s) / SIX,
-            off = Math.abs(b),
-            near = Math.exp(-off / 46),
-            late = (a + 38.5) / fast + Math.max(0, off - 16) / 4200;
-          let best = null;
-          for (let k = 0; k < 160; k++) {
-            const r = (j) => hash(i * 7.3 + n * 3.7 + q.s * 3.1 + k * 0.83 + j),
-              more = 1 + k / 90,
-              d = {
-                a,
-                b,
-                z: 5 + 10 * n,
-                late,
-                v: [
-                  fast * (0.2 + 0.75 * near * (0.6 + 0.6 * r(1))),
-                  ((b || r(9) - 0.5) < 0 ? -1 : 1) * (110 + 520 * r(2)) * (0.5 + 0.7 * near) * more + 2.2 * b,
-                  ((240 + 760 * r(3)) * (0.55 + 0.6 * near) + 190 * n) / more,
-                ],
-                ax: [r(6) - 0.5, r(7) - 0.5, 0.7 * r(8)],
-                w: (r(4) < 0.5 ? -1 : 1) * (7 + 13 * r(5)),
-              };
-            let in_ = 0;
-            for (const { u, v, h } of seen) {
-              if (u < late + 0.004) continue;
-              const c = flown(d, u - late).c,
-                p = [c[0] - h[0], c[1] - h[1], c[2] - h[2]],
-                [X, Y, Z] = [v.r, v.d, v.o].map((e) => e[0] * p[0] + e[1] * p[1] + e[2] * p[2]);
-              if (Z > -9 && Math.hypot(X, Y) < 25) in_++;
+      [...q.w]
+        .flatMap((c, j) => dots(c).map(([a, b]) => [a + PAIR(j), b]))
+        .flatMap(([a, b], i) =>
+          [0, 1].map((n) => {
+            const fast = pace(q.s) / SIX,
+              off = Math.abs(b),
+              near = Math.exp(-off / 46),
+              late = (a + 49) / fast + Math.max(0, off - 16) / 4200;
+            let best = null;
+            for (let k = 0; k < 160; k++) {
+              const r = (j) => hash(i * 7.3 + n * 3.7 + q.s * 3.1 + k * 0.83 + j),
+                more = 1 + k / 90,
+                d = {
+                  a,
+                  b,
+                  z: 5 + 10 * n,
+                  late,
+                  v: [
+                    fast * (0.2 + 0.75 * near * (0.6 + 0.6 * r(1))),
+                    ((b || r(9) - 0.5) < 0 ? -1 : 1) * (110 + 520 * r(2)) * (0.5 + 0.7 * near) * more + 2.2 * b,
+                    ((240 + 760 * r(3)) * (0.55 + 0.6 * near) + 190 * n) / more,
+                  ],
+                  ax: [r(6) - 0.5, r(7) - 0.5, 0.7 * r(8)],
+                  w: (r(4) < 0.5 ? -1 : 1) * (7 + 13 * r(5)),
+                };
+              let in_ = 0;
+              for (const { u, v, h } of seen) {
+                if (u < late + 0.004) continue;
+                const c = flown(d, u - late).c,
+                  p = [c[0] - h[0], c[1] - h[1], c[2] - h[2]],
+                  [X, Y, Z] = [v.r, v.d, v.o].map((e) => e[0] * p[0] + e[1] * p[1] + e[2] * p[2]);
+                if (Z > -9 && Math.hypot(X, Y) < 25) in_++;
+              }
+              if (!best || in_ < best[0]) best = [in_, d];
+              if (!in_) break;
             }
-            if (!best || in_ < best[0]) best = [in_, d];
-            if (!in_) break;
-          }
-          return best[1];
-        }),
-      ),
+            return best[1];
+          }),
+        ),
     );
     return DUST.get(q);
   };
@@ -461,7 +465,7 @@ export function red(s) {
     flat = (x) => L.push({ x, y: 0, wide: 5200, h: 2.2 }),
     bar = (x, y, up = 1) => L.push({ x, y, wide: 114, h: 60 * up }),
     first = EDITS[0],
-    at = (q, k) => q.at - X - WIDE / 2 + (k - 0.5) * EM;
+    at = (q, k) => q.at - X - ((q.now.length - 1) / 2) * WIDE + (k - 0.5) * EM;
   if (s < 62) {
     if (s < 1.7 || s >= 2.8) flat(EDGE - X);
     return L;
@@ -524,15 +528,20 @@ export function pieces(s, view, { bright = 1, ours = true } = {}) {
   for (const q of WORDS) {
     const x = q.at - X;
     if (x < -1300 || x > (q.far ? 3600 : 3300)) continue;
-    for (const l of word(q.w, x, q.line * LINE, { h, v, ...(q.far ? paled[q.far] : null) })) {
+    for (const l of word(q.w, x, q.line * LINE, {
+      h,
+      v,
+      ...(q.small ? { em: HIGH * q.small } : null),
+      ...(q.far ? paled[q.far] : null),
+    })) {
       const from = q.line < 0 ? up - l.c[0] : q.line === 0 ? after - l.c[0] : -1e4,
         to = q.line > 0 ? low - l.c[0] : 1e4;
-      if (from > 56 || to < -56) {
+      if (from > 30 || to < -30) {
         if (s < 126) L.push(print(l));
         continue;
       }
-      if (from > -56) Object.assign(l, { from, hot: 1 });
-      if (to < 56) Object.assign(l, { to, hot: 1 });
+      if (from > -30) Object.assign(l, { from, hot: 1 });
+      if (to < 30) Object.assign(l, { to, hot: 1 });
       L.push(l);
     }
   }
@@ -540,9 +549,9 @@ export function pieces(s, view, { bright = 1, ours = true } = {}) {
   for (const q of EDITS) {
     const x = q.at - X;
     if (x < -1300 || x > 3300 || s < q.a - 34) continue;
-    const [a, b] = [...q.was],
+    const [a, ...rest] = [...q.was],
       n = [...q.now][0],
-      x1 = x - WIDE / 2,
+      x1 = x - (rest.length / 2) * WIDE,
       k = norm(s, q.d - 0.4, q.d + 0.25),
       hard = s >= q.d ? spring((s - q.d) * SIX, 0.2, 0.34) : 0,
       H = DEEP * (1 + 0.42 * hard),
@@ -551,14 +560,16 @@ export function pieces(s, view, { bright = 1, ours = true } = {}) {
       green = { ink: GREEN, own: 0.3, metal: LEAF, v };
     if (s < q.b) L.push(letter(a, x1, y, { h: DEEP, ...green, ...(s >= q.a + 0.35 ? { to: p, hot: 1 } : {}) }));
     else if (s >= q.b + 0.35) L.push(letter(n, x1, y, { h: H, v, ...(s < q.c ? { to: p, hot: 1 } : {}) }));
-    L.push(
-      letter(b, x + WIDE / 2, y, {
-        h: H,
-        v,
-        ink: mixed(GREEN, BLACK, k),
-        own: 0.3 * (1 - k),
-        metal: mixed(LEAF, WALL, k),
-      }),
+    rest.forEach((b, i) =>
+      L.push(
+        letter(b, x1 + (i + 1) * WIDE, y, {
+          h: H,
+          v,
+          ink: mixed(GREEN, BLACK, k),
+          own: 0.3 * (1 - k),
+          metal: mixed(LEAF, WALL, k),
+        }),
+      ),
     );
   }
 
@@ -586,7 +597,7 @@ export function pieces(s, view, { bright = 1, ours = true } = {}) {
   for (const q of BROKEN) {
     const x = q.at - X;
     if (s < 104 || x > 3300 || x < -1500 || s > CATCH + 6) continue;
-    if (s < q.s) L.push(letter(q.ch, x, 0, { v }));
+    if (s < q.s) [...q.w].forEach((c, i) => L.push(letter(c, x + PAIR(i), 0, { v })));
     else L.push(...broken(q, s, v));
   }
 
@@ -604,7 +615,7 @@ export function pieces(s, view, { bright = 1, ours = true } = {}) {
       const lock = s >= CATCH && w >= q.at ? 7 * kick((w - q.at) * SIX, 0.13, 0.3) : 0;
       [...(good ? q.good : q.bad)].forEach((c, j) => {
         const mine = j === q.turns,
-          dx = (j - 0.5) * WIDE,
+          dx = (j - (q.bad.length - 1) / 2) * WIDE,
           a = mine ? (good ? (k - 1) * Math.PI : k * Math.PI) : 0,
           hop = mine ? 46 * Math.sin(Math.PI * k) : 16 * Math.sin(Math.PI * k),
           size = 1 - 0.8 * f,
@@ -779,11 +790,13 @@ const blood = (s) => (s < HELP ? last(LIFE, s, 1) : last(RISE, s, 0.06)),
   fed = (s) => HEALS.reduce((k, h) => k + (s >= h ? 0.6 * Math.exp(-((s - h) * SIX) / 0.1) : 0), 0);
 
 export const SAYS = [
-  ...typing('你大声呼救', when(CATCH) + 0.05, 0.05),
-  when(BRAKE) + 0.16,
-  when(BRAKE) + 0.36,
-  when(BRAKE) + 0.58,
-];
+    ...typing('你大声呼救', when(CATCH) + 0.05, 0.05),
+    when(BRAKE) + 0.16,
+    when(BRAKE) + 0.36,
+    when(BRAKE) + 0.58,
+  ],
+  HELPS = ['You called', 'for help...'],
+  TYPES = spread(HELPS, ['你大声呼救...'], SAYS);
 
 export const SLAM = 180,
   FIST = [850, 296],
@@ -928,7 +941,7 @@ async function build(S) {
     paper = sheet(S, was_, { order: 30 });
   const [him, W, G, dots] = await Promise.all([
       giant(S, { order: 11 }),
-      type(S, { n: 480, order: 10 }),
+      type(S, { n: 900, order: 10 }),
       grasp(S, { order: 50 }),
       S.image('assets/fight/shots.png', true),
     ]),
@@ -944,19 +957,12 @@ async function build(S) {
       ...glass,
       order: 64,
       vis: false,
-      x: 74,
-      y: 132,
-      w: 84,
-      h: 452,
+      x: 40,
+      y: 26,
+      w: 248,
+      h: 136,
     }),
-    says = text(S, ['你', '大', '声', '呼', '救', '.', '.', '.'], {
-      x: 96,
-      y: 152,
-      k: 2.5,
-      gap: 3,
-      ...glass,
-      order: 65,
-    });
+    says = text(S, HELPS, { x: 64, y: 46, k: 2.5, ...glass, order: 65 });
   let st = null,
     tf = 0;
   return {
@@ -1101,7 +1107,7 @@ async function build(S) {
       Object.assign(fx, { vignette: 0.06, bloom: 0.1, grain: 0.012, shutter: 0.22 });
       fx.chroma += 0.006 * hit;
       if (s > UP) fx.least = 10;
-      says.n_ = shown(SAYS, t);
+      says.n_ = shown(TYPES, t);
       const slow = s >= BRAKE && !helped ? slowed(s) : 0,
         still = slow > 0.25 ? sstep(slow, 0.25, 0.95) : 0,
         rolls =

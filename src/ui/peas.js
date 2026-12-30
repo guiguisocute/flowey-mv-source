@@ -50,13 +50,13 @@ export function tossed(f, s, blows = []) {
       y = (a % 2.4) / 2.4,
       go = f.goes.map((g) => g * a * SIX * 2.6),
       V = v + go[1],
-      over = Math.max(0, V - (DEEP / 2) * U - 20);
+      over = Math.max(0, Math.abs(V) - (DEEP / 2) * U - 20);
     return over > 420
       ? null
       : [
           u + go[0],
           V,
-          w + (over ? -0.0045 * over * over : 58 * 0.62 ** n * bounce(y)),
+          w + (over ? -0.0045 * over * over : (f.hop ?? 58) * 0.62 ** n * bounce(y)),
           f.r + 0.017 * go[1] * (f.w > 0 ? 1 : -1),
         ];
   }

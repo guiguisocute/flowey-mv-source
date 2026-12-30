@@ -498,10 +498,11 @@ async function build(S) {
         S,
         [
           ['> ', WHITE],
-          ['该让你尝尝糟糕的时光了。', WHITE],
+          ["you're gonna have a bad time.", WHITE],
         ],
         K2,
         37,
+        [2, 12],
       ),
     ],
     wide = Math.ceil(Math.max(said[0].w, said[1].w) / pt(BOXED) / 2 + 24),

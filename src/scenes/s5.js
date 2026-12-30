@@ -1,5 +1,5 @@
 import { E, bar as B, SIX, clamp, lerp, norm, sstep, hash, last, kick, springs, wander } from '../engine/anim.js';
-import { sprite, text, typing, shown } from '../ui/pix.js';
+import { sprite, text, typing, shown, spread } from '../ui/pix.js';
 import { SHOTS } from '../data/shots.js';
 import { PAUSE, TAPE } from '../ui/light.js';
 import { flicker } from '../ui/hurt.js';
@@ -1326,11 +1326,13 @@ const blood = (s) => (s < HELP ? last(LIFE, s, 1) : last(RISE, s, 0.06)),
   fed = (s) => HEALS.reduce((k, h) => k + (s >= h ? 0.6 * Math.exp(-((s - h) * SIX) / 0.1) : 0), 0);
 
 export const SAYS = [
-  ...typing('你大声呼救', when(CATCH) + 0.05, 0.05),
-  when(BRAKE) + 0.16,
-  when(BRAKE) + 0.36,
-  when(BRAKE) + 0.58,
-];
+    ...typing('你大声呼救', when(CATCH) + 0.05, 0.05),
+    when(BRAKE) + 0.16,
+    when(BRAKE) + 0.36,
+    when(BRAKE) + 0.58,
+  ],
+  HELPS = ['You', 'called', 'for', 'help...'],
+  TYPES = spread(HELPS, ['你大声呼救...'], SAYS);
 const PAUSE_ = PAUSE.replace(
     'o.r > .25 && o.g < o.r*.35 && o.b < o.r*.35',
     'o.g > .20 && o.r < o.g*.62 && o.b < o.g*.62',
@@ -1411,19 +1413,12 @@ async function build(S) {
       ...glass,
       order: 64,
       vis: false,
-      x: 74,
+      x: 62,
       y: 132,
-      w: 84,
-      h: 452,
+      w: 188,
+      h: 240,
     }),
-    says = text(S, ['你', '大', '声', '呼', '救', '.', '.', '.'], {
-      x: 96,
-      y: 152,
-      k: 2.5,
-      gap: 3,
-      ...glass,
-      order: 65,
-    });
+    says = text(S, HELPS, { x: 86, y: 152, k: 2.5, ...glass, order: 65 });
   return {
     cuts: [],
     dom(t, fx) {
@@ -1532,7 +1527,7 @@ async function build(S) {
       Object.assign(fx, { vignette: 0.24, bloom: 0.1, grain: 0.014 });
       fx.least = 8;
       fx.chroma += 0.006 * HURT.reduce((k, h) => k + (t >= h ? Math.exp(-(t - h) / 0.08) : 0), 0);
-      says.n_ = shown(SAYS, t);
+      says.n_ = shown(TYPES, t);
       const slow = s >= BRAKE && !helped ? slowed(s) : 0,
         still = slow > 0.25 ? sstep(slow, 0.25, 0.95) : 0,
         rolls =

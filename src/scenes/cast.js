@@ -74,7 +74,7 @@ const ROW = [
   ['tor_down0', -172, D, -8],
   ['asg_down0', 196, D, -8],
   ['pap_down0', 344, D, 2],
-  ['sans', 462, 2.7, 10],
+  ['sans', 462, D, 10],
 ];
 function gathered(t, m) {
   const lit = sstep(t, m - 0.2, m + 0.7);

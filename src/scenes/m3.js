@@ -108,24 +108,12 @@ export const world = (t) => {
   };
 };
 
-const MID = [320, 240],
-  round = (deg, R = 160) => [MID[0] + R * Math.cos(deg * RAD), MID[1] + R * Math.sin(deg * RAD)],
-  arc = (s0, a0, s1, a1) => {
-    const n = Math.max(1, Math.round(Math.abs(a1 - a0) / 8));
-    return Array.from({ length: n + 1 }, (_, i) => [lerp(s0, s1, i / n), ...round(lerp(a0, a1, i / n))]);
-  };
+const MID = [320, 240];
 
 export const FIGHT = [[590, 406], [148, 322], [474, 284], MID];
-const CROSSED = [404, 392],
-  CORNER = [325, 398],
-  FLED = [
-    [446, 374],
-    [378, 424],
-    [316, 390],
-  ],
-  CAUGHT = round(40),
-  KNOCKED = [358, 396],
-  LAST = [300, 372];
+
+const CAUGHT = [414, 366],
+  KNOCKED = [354, 338];
 
 export const RINGED = [
     [320, 400],
@@ -135,71 +123,56 @@ export const RINGED = [
     [340, 416],
   ],
   THROWN_ON = [346, 362];
-const TURNED = [...arc(11.5, 90, 19.4, 8), ...arc(20.6, 8, 22.6, 40)];
+const MILLED = [
+  [0, 320, 400],
+  [16.4, 320, 400],
+  [20.3, ...CAUGHT],
+];
 const WAYS = [
     [
       [0, 320, 400],
-      [10.7, 320, 400],
-      [11.7, 292, 402],
-      [12.9, 292, 402],
-      [13.9, 330, 398],
-      [14.9, 330, 398],
-      [16.6, 268, 386],
-      [17.5, 268, 386],
-      [18.4, 236, 376],
-      [19.6, 236, 376],
-      [22.3, 336, 404],
-      [23.2, 336, 404],
-      [24.1, 372, 398],
-      [25.2, 372, 398],
-      [26, ...CROSSED],
-      [27.6, ...CROSSED],
-      [28.2, 388, 400],
-      [29, 388, 400],
-      [29.5, ...CROSSED],
-      [30, ...CROSSED],
-      [31.95, ...CORNER],
-      [33.4, ...CORNER],
-      [34, 306, 406],
-      [35.2, 306, 406],
-      [35.8, ...CORNER],
-      [37, ...CORNER],
-      [40.1, ...FLED[0]],
-      [41.8, ...FLED[0]],
-      [43.9, ...FLED[1]],
-      [46.2, ...FLED[1]],
-      [48, ...FLED[2]],
-      [50.9, ...FLED[2]],
-      [55.8, 511, 404],
+      [8, 320, 400],
+      [9.5, 293.5, 373.5],
+      [18, 293.5, 373.5],
+      [19.5, 320, 400],
+      [26, 320, 400],
+      [28.5, 382.5, 400],
+      [34, 382.5, 400],
+      [36.1, 435.5, 400],
+      [42, 435.5, 400],
+      [44, 435.5, 350],
+      [46, 435.5, 350],
+      [48, 471, 385.5],
+      [51, 471, 385.5],
+      [52.5, 471, 348],
+      [54.5, 506.4, 383.4],
       [56, 511, 404],
     ],
     [
-      [0, 320, 400],
-      ...TURNED,
-      [23.9, ...CAUGHT],
+      ...MILLED,
+      [23.95, ...CAUGHT],
       [24.9, ...KNOCKED],
-      [26.3, ...KNOCKED],
-      ...arc(27.4, 82, 30.7, 131),
-      ...arc(33.2, 131, 37.6, 84),
-      [39.1, ...round(84)],
-      [40.4, ...LAST],
-      [41.5, ...LAST],
+      [29, ...KNOCKED],
+      [32.2, 294.5, 393],
+      [36.4, 294.5, 393],
+      [39.2, 240, 349],
+      [42.5, 240, 349],
       [TOUCHES[1], 213.5, 322],
       [64, 213.5, 322],
     ],
     [
       [0, 320, 400],
-      [13.1, ...RINGED[0]],
-      [15.4, ...RINGED[1]],
-      [21.1, ...RINGED[1]],
-      [23.4, ...RINGED[2]],
+      [11.8, ...RINGED[0]],
+      [15.5, ...RINGED[1]],
+      [19.9, ...RINGED[1]],
+      [23.7, ...RINGED[2]],
       [27.95, ...RINGED[2]],
       [28.5, ...THROWN_ON],
-      [29.1, ...THROWN_ON],
-      [31.4, ...RINGED[3]],
-      [36.2, ...RINGED[3]],
-      [38.5, ...RINGED[4]],
-      [44.5, ...RINGED[4]],
+      [28.9, ...THROWN_ON],
+      [32.1, ...RINGED[3]],
+      [35.8, ...RINGED[3]],
+      [39.8, ...RINGED[4]],
+      [42.4, ...RINGED[4]],
       [TOUCHES[2], 404, 284],
       [64, 404, 284],
     ],
@@ -213,7 +186,7 @@ const WAYS = [
       [52, 320, 352],
     ],
   ],
-  FIRST = [[0, 320, 400], ...TURNED, [64, ...CAUGHT]];
+  FIRST = [...MILLED, [64, ...CAUGHT]];
 const walk = (W, s) => {
   const i = W.findLastIndex((k) => s >= k[0]);
   if (i < 0) return W[0].slice(1);
@@ -392,140 +365,64 @@ const WING = [
 ];
 const turned = (f, s) => f.a + f.w * (s - f.s0) * SIX,
   tilted = (f, s) => 0.76 + 0.24 * Math.cos(s * 0.9 + f.s0 + f.a);
-const STEP = 0.2,
-  SEES = WAYS.map((_, r) =>
-    Array.from({ length: 283 }, (_, i) => {
-      const s = i * STEP,
-        c = lensOf(r, s),
-        m = Math.cos(c.roll * RAD),
-        n = Math.sin(c.roll * RAD),
-        far = 1559.3 / c.zoom,
-        p = placed(r, s, heartOf(r, s), c),
-        k = 1559.3 / (far - p[2]),
-        x = p[0] - c.x,
-        y = p[1] - c.y;
-      return {
-        x: c.x,
-        y: c.y,
-        m,
-        n,
-        far,
-        roll: c.roll * RAD,
-        X: (x * m + y * n) * k,
-        Y: (y * m - x * n) * k,
-        R: 7.6 * LIFESIZE * k,
-      };
-    }),
-  );
 
-export const near = (f, from = 0, to = 56) => {
-  const L = SEES[f.r];
-  let m = 1e9,
-    w = 0;
-  for (let i = Math.ceil(Math.max(from, f.s0) / STEP); i < L.length && i * STEP <= to && lives(f, i * STEP); i++) {
-    const q = L[i],
-      p = way(f, i * STEP),
-      d = q.far - p[2];
-    if (d < 40) break;
-    const k = 1559.3 / d,
-      x = (p[0] - q.x) * k,
-      y = (p[1] - q.y) * k,
-      X = x * q.m + y * q.n - q.X,
-      Y = y * q.m - x * q.n - q.Y,
-      l = grown(f, p[3]) * k;
-    let g = Math.hypot(X, Y) - HALF[f.k] * (f.k === 'wing' ? 1 : 0.8) * l - q.R;
-    if (f.k === 'wing' && g < Math.min(m, 40)) {
-      const a = turned(f, i * STEP) - q.roll,
-        c = Math.cos(a) * l,
-        e = Math.sin(a) * l,
-        h = tilted(f, i * STEP);
-      g = 1e9;
-      for (const [u, v, r] of WING) g = Math.min(g, Math.hypot(X + u * c - v * h * e, Y + u * e + v * h * c) - r * l);
-      g -= q.R;
-    }
-    if (g < m) {
-      m = g;
-      w = i * STEP;
-    }
-  }
-  return [m, w];
-};
-
-const aside = (make, gap, more = 0, most = 16) => {
-  for (let k = 0; k <= 2 * most; k++) {
-    const m = k % 2 ? 1 : -1,
-      d = m * Math.ceil(k / 2),
-      f = make(d);
-    if (near(f)[0] < gap) continue;
-    for (let e = k ? more : 0; e > 0.5; e *= 0.6) {
-      const g = make(d + m * e);
-      if (near(g)[0] >= gap) return g;
-    }
-    return f;
-  }
-  return null;
-};
-
-const rests = (r) =>
-  WAYS[r].flatMap(([b, x, y], i) => {
-    const a = WAYS[r][i - 1];
-    return i && a[1] === x && a[2] === y ? [[a[0], b, x, y]] : [];
-  });
+export const WINGS = [WING, turned, tilted];
 
 export const HEADS = [...STEPS[0], 20, 24, 28, 32, 36, 40, 44, 48],
   TH = 8;
-HEADS.forEach((s0, j) => {
-  const n = [70, 96, 118, 138][Math.min(3, j)] - (j > 3 && j % 2 ? 34 : 0);
-  for (let i = 0; i < n; i++) {
-    const x = (i + 0.5) / n,
-      g = (k) => hash(j * 31.7 + i * 3.3 + k);
-    fling(
-      aside(
-        (more) => ({
-          r: 0,
-          k: 'pom',
-          s0: s0 + 3 * x ** 1.2 + 0.2 * g(5),
-          T: TH,
-          size: 0.29 + 0.09 * g(3),
-          w: 5 * (g(4) - 0.5),
-          ...out(i * 137.508 + j * 97.3 + more, WIDE + 10 * (g(6) - 0.5), lerp(10, 46, Math.sqrt(1 - x))),
-        }),
-        3 + 6 * g(7) ** 2,
-        9 * g(8),
-      ),
-    );
-  }
-});
-rests(0).forEach(([a, b, x, y], j) => {
-  if (b < 8 || b > 52) return;
-  const q = placed(0, b, [x, y]),
-    T = 7;
-  for (let i = 0; i < 3; i++)
-    for (let k = 0; k < 14; k++) {
-      const f = {
+
+export const ROADS = [102, 102, 86, 86, 70, 67, 60, 52, 48, 46, 42, 40],
+  ROAD = 13,
+  ROWS = [5, 13, 21, 29, 45];
+export const pomegranate = (h, until = 1e9) => {
+  const L = [];
+  HEADS.forEach((s0, j) => {
+    if (s0 > until) return;
+    const n = [70, 96, 118, 138][Math.min(3, j)] - (j > 3 && j % 2 ? 34 : 0);
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) / n,
+        g = (k) => hash(j * 31.7 + i * 3.3 + k),
+        a = i * 137.508 + j * 97.3 - ROADS[j],
+        d = ((((a + 180) % 360) + 360) % 360) - 180,
+        e = Math.abs(d) < ROAD ? Math.sign(d) * (ROAD + 9 * g(8)) : d;
+      L.push({
         r: 0,
         k: 'pom',
-        s0: b + 0.5 + 0.62 * i + 0.1 * k - T,
+        j,
+        s0: s0 + 3 * x ** 1.2 + 0.2 * g(5),
+        T: TH,
+        size: 0.29 + 0.09 * g(3),
+        w: 5 * (g(4) - 0.5),
+        ...out(ROADS[j] + e, WIDE + 10 * (g(6) - 0.5), lerp(10, 46, Math.sqrt(1 - x))),
+      });
+    }
+  });
+  ROWS.forEach((c, j) => {
+    if (c > until) return;
+    const [x, y] = h(c),
+      T = 7;
+    for (let i = 0; i < 3; i++)
+      L.push({
+        r: 0,
+        k: 'pom',
+        row: j,
+        s0: c + 0.62 * i,
         T,
         size: 0.37,
         w: 2 * (hash(j * 3 + i) - 0.5),
         a: Math.atan2(y - MID[1], x - MID[0]),
         o: [MOUTH[0], MOUTH[1], MOUTH[2] + 6],
-        q,
-      };
-      if (near(f)[0] >= 2.5) {
-        fling(f);
-        break;
-      }
-    }
-});
+        q: placed(0, c, [x, y]),
+      });
+  });
+  return L;
+};
+FLYING[0].push(...pomegranate((s) => heartOf(0, s)));
 
 const MILL = [
-  [0, 242],
-  [19.7, 17],
-  [31.2, 210],
-  [37.8, 95],
-  [49, 211.6],
+  [0, 200],
+  [20, 80],
+  [49, 215],
 ];
 export const arms = (s) => {
   let a = 0;
@@ -543,47 +440,39 @@ for (let j = 0; j <= (THROWN[1] - THROWN[0]) * 4; j++)
     const s0 = THROWN[0] + j / 4,
       g = (x) => hash(j * 13.1 + k * 5.7 + x),
       side = [-3.2, 3, -0.4][j % 3];
-    fling(
-      aside(
-        (more) => ({
-          r: 1,
-          k: 'dat',
-          s0,
-          T: TM,
-          size: 0.31 + 0.08 * g(1),
-          w: 7 * (g(2) - 0.5),
-          ...out(arms(s0 + TM) + 90 * k + side + 2.2 * (g(3) - 0.5) + more, WIDE + 12 * (g(4) - 0.5)),
-        }),
-        3,
-        0,
-        10,
-      ),
-    );
+    fling({
+      r: 1,
+      k: 'dat',
+      s0,
+      T: TM,
+      size: 0.31 + 0.08 * g(1),
+      w: 7 * (g(2) - 0.5),
+      ...out(arms(s0 + TM) + 90 * k + side + 2.2 * (g(3) - 0.5), WIDE + 12 * (g(4) - 0.5)),
+    });
   }
 
 export const CLOSE = [
-    [16, 6, RINGED[0], RINGED[1], 23.2, -5.9, 588],
-    [24, 6, RINGED[1], RINGED[2], -13.3, -20.4, -83],
-    [32, 6, THROWN_ON, RINGED[3], 20.2, -5.3, -295],
-    [40, 6, RINGED[3], RINGED[4], -24, -10.7, 561, 98],
-    [48, 8, RINGED[4], [404, 284], 24, 21, -182],
+    [16, 6, RINGED[0], RINGED[1], -20.4, 29, -245, 110],
+    [24, 6, RINGED[1], RINGED[2], 0.2, -19.5, -41, 90],
+    [32, 6, RINGED[2], RINGED[3], 7.3, 6.8, -481, 90],
+    [40, 6, RINGED[3], RINGED[4], -2.6, 5.1, -237, 113],
+    [48, 7, RINGED[4], [404, 284], 0, 10.8, 556, 78],
   ],
   TB = 11.5,
   BACK = 28,
   turnOf = (e, o, q) => e.map((v, i) => (8 * v - o[i] - q[i]) / 6);
 
 export const SINGLES = [
-  [12, -1, 37, 163],
-  [14, 1, 34, -47],
-  [19, -1, 34, 183],
-  [21, 1, 38, 26],
-  [27, -1, 34, 224],
-  [29, 1, 35, 39],
-  [35, -1, 35, 173],
-  [37, 1, 35, -10],
-  [43, -1, 36, 173],
-  [45, 1, 36, -41],
-];
+    [14, 1],
+    [15.5, 1],
+    [20, 1],
+    [24.5, -1],
+    [31, -1],
+    [37, -1],
+    [41, 1],
+    [45, 1],
+  ],
+  TS = 11;
 
 const rim = (X, Y, a) => {
   const c = Math.cos(a),
@@ -642,47 +531,44 @@ export const melon = (close = CLOSE, singles = SINGLES) => {
     f.p.push([f.c, BACK, [f.q, a, e.map((x, i) => (8 * x - f.q[i] - 3 * a[i] - h[i]) / 3), h]]);
     f.hits = BACK;
   }
-  singles.forEach(([c, m, w, dir], i) => {
-    const T = 11,
-      h = heartOf(2, c);
+  singles.forEach(([c, m], i) =>
     L.push({
       r: 2,
       k: 'wing',
-      s0: c - T,
+      s0: c - TS,
       c,
-      T,
+      T: TS,
       size: 0.4,
       w: 15 * m,
       a: 1.1 * i,
       b: m * (150 + 70 * hash(i + 3)),
       o: [MOUTH[0], MOUTH[1], MOUTH[2] + 6],
-      q: placed(2, c, [h[0] + w * Math.cos(dir * RAD), h[1] + w * Math.sin(dir * RAD)]),
-    });
-  });
+      q: placed(2, c, heartOf(2, c - TS + 1.5)),
+    }),
+  );
   return L;
 };
 FLYING[2].push(...melon());
 
-[8, 16, 24, 32].forEach((s0, j) => {
-  const T = 12,
-    h = heartOf(2, s0 + T),
-    g = Math.atan2(h[1] - MID[1], h[0] - MID[0]) / RAD;
+export const GAPS = [
+  [8, 125],
+  [16, 87.5],
+  [24, 49],
+  [32, 83.5],
+];
+GAPS.forEach(([s0, g], j) => {
+  const T = 12;
   for (let i = 0; i < 30; i++) {
     const y = (k) => hash(j * 13 + i * 2.1 + k);
-    fling(
-      aside(
-        (more) => ({
-          r: 2,
-          k: 'mom',
-          s0: s0 + 0.3 * y(1),
-          T,
-          size: 0.3 + 0.06 * y(2),
-          w: 6 * (y(3) - 0.5),
-          ...out(g + 14 + (332 * (i + 0.5)) / 30 + more, WIDE + 14 * (y(4) - 0.5)),
-        }),
-        4,
-      ),
-    );
+    fling({
+      r: 2,
+      k: 'mom',
+      s0: s0 + 0.3 * y(1),
+      T,
+      size: 0.3 + 0.06 * y(2),
+      w: 6 * (y(3) - 0.5),
+      ...out(g + 14 + (332 * (i + 0.5)) / 30, WIDE + 14 * (y(4) - 0.5)),
+    });
   }
 });
 
@@ -697,33 +583,38 @@ for (let i = 0; i < 16; i++)
     ...out(22.5 * (i + 0.5), WIDE, 92),
   });
 
-export const VINES = [
-  [0, 32, 35.0, CROSSED, 223, 520, 300, 10],
-  [0, 32, 35.4, CROSSED, 312, 520, 290, -10],
-  [0, 40, 42.4, [CORNER[0], CORNER[1] - 4], 24, 640, -78, 12],
-  [0, 40, 42.8, [CORNER[0], CORNER[1] + 6], -22, 640, -70, -12],
-  [0, 44, 45.2, [FLED[0][0], FLED[0][1] - 8], 176, 460, 64, -12],
-  [0, 48, 49.2, FLED[1], -66, 560, 210, -10],
-  [1, 20, 26.6, [478, 219], 183, 520, 190, 8],
-  [1, 24, 27.4, CAUGHT, 124, 620, 14, -10, 1],
-  [1, 40, 43.4, round(84), 214, 560, -97, 8, 1],
-].map(([r, hit, end, [x, y], deg, back, on_, sway, late], i) => {
-  const c = Math.cos(deg * RAD),
-    n = Math.sin(deg * RAD),
-    a = dot(x - c * back, y - n * back, ZH + 80),
-    d = dot(x + c * on_, y + n * on_, ZH - 40),
-    p = (q, m) => [lerp(a[0], d[0], q) - n * m, lerp(a[1], d[1], q) + c * m, lerp(a[2], d[2], q)];
-  return {
-    i,
-    r,
-    hit,
-    end,
-    late,
-    warn: hit - (r === 0 && hit > 40 ? 4.6 : 6),
-    p: [a, p(0.33, sway), p(0.66, -sway * 0.8), d],
-    thick: [12, 8.5],
-  };
-});
+export const vines = (h) =>
+    [
+      [0, 32, 35.0, 6, 223, 520, 300, 10],
+      [0, 32, 35.4, 6, 312, 520, 290, -10],
+      [0, 40, 42.4, 6, 24, 640, -74, 12],
+      [0, 40, 42.8, 6, -22, 640, -68, -12],
+      [0, 44, 45.2, 4, 176, 460, 64, -12],
+      [0, 48, 49.2, 4, -66, 560, 210, -10],
+      [1, 20, 26.6, 6, 189, 560, 230, 8],
+      [1, 24, 27.4, 1.6, 205, 620, -58, -10, 1],
+      [1, 40, 43.4, 6, 250, 560, 160, 8, 1],
+    ].map(([r, hit, end, lead, deg, back, on_, sway, late], i) => {
+      const [x, y] = h(r, hit - lead),
+        c = Math.cos(deg * RAD),
+        n = Math.sin(deg * RAD),
+        a = dot(x - c * back, y - n * back, ZH + 80),
+        d = dot(x + c * on_, y + n * on_, ZH - 40),
+        p = (q, m) => [lerp(a[0], d[0], q) - n * m, lerp(a[1], d[1], q) + c * m, lerp(a[2], d[2], q)];
+      return {
+        i,
+        r,
+        hit,
+        end,
+        late,
+        warn: hit - lead,
+        deg,
+        at: [x, y],
+        p: [a, p(0.33, sway), p(0.66, -sway * 0.8), d],
+        thick: [12, 8.5],
+      };
+    }),
+  VINES = vines(heartOf);
 const thrust = (s, b) => {
   const u = (s - b) / 0.65 + 1;
   return u <= 0 ? 0 : u < 1 ? 0.25 + 0.75 * u * u : 1;
@@ -967,8 +858,8 @@ async function build(S) {
       h: 26,
       v0: [1, 1, 0.02, 0],
     });
-  const saved = text(S, ['档案 2 已保存'], { x: 44, y: 644, k: 2.75, color: [1, 1, 0.02], ...glass, order: 62 }),
-    loaded = text(S, ['档案 2 已读取'], { x: 44, y: 644, k: 2.75, ...glass, order: 62 });
+  const saved = text(S, ['FILE 2 SAVED'], { x: 44, y: 644, k: 2.75, color: [1, 1, 0.02], ...glass, order: 62 }),
+    loaded = text(S, ['FILE 2 LOADED'], { x: 44, y: 644, k: 2.75, ...glass, order: 62 });
   const THROWS = [
     HEADS,
     Array.from({ length: 23 }, (_, i) => 2 + 2 * i),

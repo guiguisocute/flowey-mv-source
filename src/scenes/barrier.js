@@ -78,7 +78,7 @@ async function build(S) {
       return T;
     };
   const star = put(['*'], 112 / 3, 88 / 3),
-    says = G.SAYS.map((q) => put(q.s, 80, 88 / 3)),
+    says = G.SAYS.map((q) => put(q.en, 80, 88 / 3)),
     both = G.ASKS.s.map((s, i) => put([s], 200 + 280 * i, 280 / 3));
   return {
     cuts: G.CUTS,
@@ -97,7 +97,7 @@ async function build(S) {
       const now = G.SAYS.findIndex((q) => t >= q.t0 && t < q.t1),
         ask = t >= G.ASKS.t0 && t < G.ASKS.t1;
       star.show(now >= 0 ? 1 : 0);
-      says.forEach((T, i) => T.show(i === now ? shown(G.SAYS[i].times, t) : 0));
+      says.forEach((T, i) => T.show(i === now ? shown(G.SAYS[i].shows, t) : 0));
       both.forEach((T, i) => {
         T.show(ask ? 9 : 0, i === 0 && t >= G.ASKS.picks ? { v1: [...GOLD, 1] } : {});
       });

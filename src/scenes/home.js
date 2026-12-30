@@ -11,7 +11,7 @@ import { MEMORIES } from './cast.js';
 export * from './goback.js';
 
 const DOT = 2.5,
-  SAID = '约会开始！',
+  SAID = 'DATING START!',
   KS = 4.4;
 
 const LABEL = `float on(ivec2 i){ ivec2 z = textureSize(uPa, 0); return i.x < 0 || i.y < 0 || i.x >= z.x || i.y >= z.y ? 0. : step(.5, texelFetch(uPa, i, 0).a); }
@@ -26,7 +26,7 @@ async function build(S) {
       S.add({
         frag: LABEL,
         texs: [line(S, ch).tex],
-        w: 18 * KS,
+        w: 10 * KS,
         h: 22 * KS,
         order: 14,
         vis: false,
@@ -129,16 +129,16 @@ async function build(S) {
 
       const d = L.find((q) => q.i === 0);
       said.forEach((p, i) => {
-        const u = t - (G.MEETS[0] - 0.62 + 0.07 * i);
+        const u = t - (G.MEETS[0] - 0.62 + (0.28 * i) / (SAID.length - 1));
         p.vis = !!d && u > 0;
         if (!p.vis) return;
         const k = G.size(d.z),
-          wide = 17 * KS,
+          wide = 8 * KS,
           x = (i - (SAID.length - 1) / 2) * wide,
-          y = -226 - 26 * Math.exp(-u / 0.07) + 3 * Math.sin(t * 7 + i * 0.9);
+          y = -226 - 26 * Math.exp(-u / 0.07) + 3 * Math.sin(t * 7 + i * 0.35);
         Object.assign(p, {
-          x: e[0] + (x - 9 * KS) * k,
-          y: e[1] + (y - 9 * KS) * k,
+          x: e[0] + (x - 5 * KS) * k,
+          y: e[1] + (y - 10.5 * KS) * k,
           s: k,
           a: 1 - sstep(k, 2.2, 3.4),
           v1: [1.45, 1.36, 0.86, 1],

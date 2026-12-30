@@ -70,7 +70,13 @@ export async function actor(S, dir, names, { k = 2, off = {}, ...o } = {}) {
 
 const at = new Map([...CJK].map((c, i) => [c, i]));
 
+export const tall = (s) => [...s].map((c) => String.fromCharCode(0xe000 + c.charCodeAt(0))).join('');
+
 export function glyph(ch) {
+  if (ch.charCodeAt(0) >= 0xe020 && ch.charCodeAt(0) < 0xe07f) {
+    const g = glyph(String.fromCharCode(ch.charCodeAt(0) - 0xe000));
+    return { ...g, rows: Array.from({ length: 20 }, (_, y) => g.rows[1 + (y >> 1)]), y: 0 };
+  }
   const a = ch.charCodeAt(0) - 32,
     i = at.get(ch),
     src =
@@ -164,6 +170,56 @@ export const shown = (times, t) => {
   let n = 0;
   for (const x of times) if (t >= x - 1e-6) n++;
   return n;
+};
+
+export const over = (
+  str,
+  beats,
+  end = beats.at(-1) + 0.6 * (beats.length > 1 ? beats.at(-1) - beats.at(-2) : 0.05),
+) => {
+  const n = [...str].length,
+    m = beats.length;
+  return Array.from({ length: n }, (_, i) => {
+    const u = (i * m) / n,
+      k = Math.min(m - 1, Math.floor(u));
+    return beats[k] + ((beats[k + 1] ?? end) - beats[k]) * (u - k);
+  });
+};
+const ends = (l, marks) => {
+  let n = 0;
+  while (n < l.length && marks.includes(l[l.length - 1 - n])) n++;
+  return n;
+};
+export const spread = (en, zh, times) => {
+  if (en.length !== zh.length) {
+    en = [en.join('')];
+    zh = [zh.join('')];
+  }
+  let a = 0;
+  return en.flatMap((l, j) => {
+    const e = [...l],
+      z = [...zh[j]],
+      b = times.slice(a, (a += z.length)),
+      last = b.at(-1) + (b.length > 1 ? b.at(-1) - b.at(-2) : 0.05),
+      to = Math.min(times[a] ?? 1e9, last),
+      dz = ends(z, '…。，.！!？?'),
+      de = ends(e, '.,!?');
+    return dz && de && dz < z.length && de < e.length
+      ? [...over(e.slice(0, -de), b.slice(0, -dz), b[b.length - dz]), ...over(e.slice(-de), b.slice(-dz), to)]
+      : over(e, b, to);
+  });
+};
+
+export const words = (str, beats, step = 0) => {
+  let w = -1,
+    k = 0;
+  return [...str].map((c, i, a) => {
+    if (c !== ' ' && (i === 0 || a[i - 1] === ' ')) {
+      w++;
+      k = 0;
+    }
+    return beats[Math.min(beats.length - 1, Math.max(0, w))] + step * k++;
+  });
 };
 
 export function bubble(S, w, h, { k = 2, beak = 10, ...o } = {}) {

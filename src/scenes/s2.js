@@ -20,7 +20,7 @@ import {
 import { giant, FACE as PIC } from '../ui/giant.js';
 import { body, EYES } from '../ui/body.js';
 import { TAPE, PAUSE, EMBER } from '../ui/light.js';
-import { sprite, text, typing, shown, SOUL } from '../ui/pix.js';
+import { sprite, text, typing, shown, SOUL, spread } from '../ui/pix.js';
 import { SHOTS } from '../data/shots.js';
 import { flicker } from '../ui/hurt.js';
 import {
@@ -93,7 +93,9 @@ export const HEALS = [
     [71, 6],
   ].map(([n, s]) => B(n, s)),
   FULL = HEALS[8];
-export const SAYS = [...typing('你大声呼救', CATCH + 0.05, 0.05), BRAKE + 0.16, BRAKE + 0.36, BRAKE + 0.58];
+export const SAYS = [...typing('你大声呼救', CATCH + 0.05, 0.05), BRAKE + 0.16, BRAKE + 0.36, BRAKE + 0.58],
+  HELPS = 'You called for help...',
+  TYPES = spread([HELPS], ['你大声呼救...'], SAYS);
 export const TEARS = [
   [2, 0.05],
   [7, 0.07],
@@ -707,7 +709,7 @@ async function build(S) {
       w: 860,
       h: 78,
     }),
-    says = text(S, ['你大声呼救...'], { x: 244, y: 572, k: 2.5, gap: 3, ...glass, order: 65 });
+    says = text(S, [HELPS], { x: 244, y: 572, k: 2.5, ...glass, order: 65 });
   const small = sprite(S, await S.image('assets/fight/shots.png', true), {
       rect: SHOTS.heart,
       k: 2,
@@ -905,7 +907,7 @@ async function build(S) {
           v2: [0, 0, 0, 0],
         });
       if (!fx.trip.length) delete fx.trip;
-      says.n_ = shown(SAYS, t);
+      says.n_ = shown(TYPES, t);
       void tick;
     },
     pose(t, c) {

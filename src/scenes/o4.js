@@ -1,7 +1,7 @@
 import art from '../assets/sprites.json' with { type: 'json' };
 import { E, clamp, lerp, sstep, norm, hash, spring, kick, nudge, rig, round } from '../engine/anim.js';
 import { K, GAP } from '../ui/slide.js';
-import { sprite, text, typing, shown, frame } from '../ui/pix.js';
+import { sprite, text, typing, shown, spread, frame } from '../ui/pix.js';
 import { osc } from '../ui/rubber.js';
 import { DITHER, SHAFTS } from '../ui/light.js';
 import { RIPPLE } from '../ui/hole.js';
@@ -41,13 +41,16 @@ const crackAt = (t) =>
 export const DIVE = 18.12;
 
 export const SAY = [
-  {
-    s: ['你以为逃回旧存档就能赢？'],
-    t: 14.66,
-    times: typing('你以为逃回旧存档就能赢？', 14.66, 0.15).map((x, i) => x + (i > 2 ? 0.12 : 0) + (i > 7 ? 0.12 : 0)),
-  },
-  { s: ['你真的很蠢。'], times: [0, 0.2, 0.4, 0.6, 1.0, 1.06].map((x) => round(3, 3) + x) },
-].map((q) => ({ ...q, t: q.times[0] }));
+    {
+      s: ['你以为逃回旧存档就能赢？'],
+      t: 14.66,
+      times: typing('你以为逃回旧存档就能赢？', 14.66, 0.15).map((x, i) => x + (i > 2 ? 0.12 : 0) + (i > 7 ? 0.12 : 0)),
+    },
+    { s: ['你真的很蠢。'], times: [0, 0.2, 0.4, 0.6, 1.0, 1.06].map((x) => round(3, 3) + x) },
+  ].map((q) => ({ ...q, t: q.times[0] })),
+  OLD = ['You think your old SAVE FILE', 'is going to save you?'],
+  OLDS = spread(OLD, SAY[0].s, SAY[0].times),
+  IDIOT = ['You', 'really', 'ARE', 'an', 'idiot.'];
 
 export const FACES = [
   [BURST - 2, FACE.grin, 1e5],
@@ -124,13 +127,13 @@ async function build(S) {
       say('FRISK', 54, 30),
       say('LV 1', 270, 30),
       say('504:09', 468, 30),
-      say('Context Snapshot·99.8%', 54, 92),
-      say('保存', 114, 178),
-      say('返回', 390, 178),
+      say('Context Snapshot - 99.8%', 54, 92),
+      say('Save', 114, 178),
+      say('Return', 390, 178),
     ],
     heart = sprite(S, S.data(7, 7, hp), { k: 4.5, parent: box, order: 5.1, vis: false }),
     wiped = [
-      say('档案已删除', BW / 2, 62, [1, 1, 1], { center: true }),
+      say('FILE DELETED', BW / 2, 62, [1, 1, 1], { center: true }),
       say('CONTEXT WIPED', BW / 2, 138, [1, 0.1, 0.07], { center: true }),
     ];
   const G = glass(S, { x: C0[0], y: C0[1], seed: 4242 }),
@@ -138,8 +141,21 @@ async function build(S) {
     fly = pieces(S, G, was, { order: 30 }),
     red = back(S, { order: 0.1 }),
     W = await wall(S, FACES, { order: 1, quiet: [38, 101, 194, 121] });
-  const line = text(S, SAY[0].s, { x: 640, y: 596, k: 4, gap: GAP, center: true, order: 20 }),
-    big = [...SAY[1].s[0]].map((c) => text(S, [c], { x: 0, y: 0, k: 3.5, order: 21 }));
+  const line = text(S, OLD, { x: 640, y: 572, k: 3.25, center: true, order: 20 }),
+    KI = 2.75,
+    big = IDIOT.map((w) => {
+      const x = text(S, [w], { x: 0, y: 0, k: KI, order: 21 });
+      x.P[0].h *= 2;
+      return x;
+    }),
+    mids = [IDIOT.slice(0, 2), IDIOT.slice(2)].flatMap((row, j) =>
+      row.map((w, i) => [
+        8 *
+          KI *
+          (row.slice(0, i).join(' ').length + (i ? 1 : 0) + w.length / 2 - row.join(' ').length / 2 + (j ? 0.3 : 0)),
+        (j ? 1 : -1) * 11.5 * KI - 6,
+      ]),
+    );
   let jit = 0,
     small = false;
   const starLight = (t) =>
@@ -338,7 +354,7 @@ async function build(S) {
         lamp: Math.sin((t - BURST) * 1.7 - 0.6),
       });
       if (s < 1.6) fly.set(BURST, [640, 360, 1], CR, 1, 1);
-      if (t >= SAY[0].t && t < round(3, 3) - 0.06) line.show(shown(SAY[0].times, t));
+      if (t >= SAY[0].t && t < round(3, 3) - 0.06) line.show(shown(OLDS, t));
 
       const T5 = SAY[1].times,
         y = THROAT.reduce((v, to, i) => (i && t > T5[i] ? lerp(v, to, spring(t - T5[i], 0.14, 0.7)) : i ? v : to), 0),
@@ -347,15 +363,16 @@ async function build(S) {
         big.forEach((x, i) => {
           const q = t - T5[i];
           if (q < 0) return;
-          x.show(1);
+          x.show(99);
           const p = x.P[0],
-            at = 641 + (i - 2.12) * 58;
+            at = 641 + mids[i][0],
+            up = mids[i][1] * (1 - gone);
           Object.assign(p, {
             px: p.w / 2,
             py: p.h / 2,
             z: 150 - 500 * gone,
             x: lerp(at, 648, gone) - p.w / 2,
-            y: y - p.h / 2,
+            y: y + up - p.h / 2,
             s: (1 + 0.8 * Math.exp(-q / 0.045)) * (1 - gone),
           });
           if (i < 5 && t < T5[4] + 0.5) p.x += (hash(jit * 5 + i) - 0.5) * 3;

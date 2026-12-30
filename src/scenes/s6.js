@@ -22,7 +22,7 @@ import {
 } from '../ui/curtain.js';
 import { SEED, FLIGHT, DASHED } from '../data/flight.js';
 import { shots } from '../ui/shots.js';
-import { SOUL, text, typing, shown } from '../ui/pix.js';
+import { SOUL, text, typing, shown, spread } from '../ui/pix.js';
 import { PAUSE, TAPE } from '../ui/light.js';
 import { HANDS } from '../data/table.js';
 import { LIFE as BEFORE } from './m6.js';
@@ -82,18 +82,15 @@ const STANDS = [640, 600],
       near = (w) => clamp((w - w1 + 6) / 6);
     return [
       [-16, 640, 360],
-      [-11.3, 500, 470],
-      [-6, 640, 600],
-      [-0.36, 426, 598],
+      [-14.6, 640, 360],
+      [-14.6 + Math.hypot(FLIGHT[0][1] - 640, FLIGHT[0][2] - 360) / 38, ...FLIGHT[0].slice(1)],
       ...FLIGHT.map(([w, x, y]) => [w, x + (STANDS[0] - x1) * near(w), y + (STANDS[1] - y1) * near(w)]),
     ];
   })();
 export const FREE = [
   [HELP, 640, 600],
-  [153.6, 850, 560],
-  [161.4, 560, 500],
-  [165.9, 700, 600],
-  [172.5, 480, 480],
+  [STAR - 1 - 315 / 38, 640, 600],
+  [STAR - 1, 640, 285],
   [STAR, 640, 285],
 ];
 const along = (L, s) => {
@@ -187,7 +184,7 @@ export const FALSES = FALSE.map(([x, y, hit], i) => ({
   SALVOS = [68, 72, 76, 80, 84, 88, 92];
 
 export const CURTAIN = (() => {
-  const L = curtain(SEED);
+  const L = curtain(SEED, heart);
   for (const b of L)
     if (b.opens) {
       const p = at(b, b.opens),
@@ -478,11 +475,13 @@ const LIFE = [[-17, BEFORE.at(-1)[1]]],
   fed = (s) => HEALS.reduce((k, h) => k + (s >= h ? 0.6 * Math.exp(-((s - h) * SIX) / 0.1) : 0), 0);
 
 export const SAYS = [
-  ...typing('你大声呼救', when(CATCH + 5) + 0.05, 0.05),
-  when(BRAKE) + 0.16,
-  when(BRAKE) + 0.36,
-  when(BRAKE) + 0.58,
-];
+    ...typing('你大声呼救', when(CATCH + 5) + 0.05, 0.05),
+    when(BRAKE) + 0.16,
+    when(BRAKE) + 0.36,
+    when(BRAKE) + 0.58,
+  ],
+  HELPS = ['You', 'called', 'for', 'help...'],
+  TYPES = spread(HELPS, ['你大声呼救...'], SAYS);
 const WARM = 'o.r > .16 && o.g > o.r*.08 && o.b < o.r*.62',
   PAUSE_ = PAUSE.replace('o.r > .25 && o.g < o.r*.35 && o.b < o.r*.35', WARM),
   TAPE_ = TAPE.replace('o.r > .30 && o.g < o.r*.35 && o.b < o.r*.35', WARM);
@@ -548,24 +547,17 @@ async function build(S) {
       ...over,
       order: 64,
       vis: false,
-      x: 74,
+      x: 62,
       y: 132,
-      w: 84,
-      h: 452,
+      w: 188,
+      h: 240,
     }),
-    says = text(S, ['你', '大', '声', '呼', '救', '.', '.', '.'], {
-      x: 96,
-      y: 152,
-      k: 2.5,
-      gap: 3,
-      ...over,
-      order: 65,
-    });
+    says = text(S, HELPS, { x: 86, y: 152, k: 2.5, ...over, order: 65 });
   return {
     cuts: [],
     dom(t, fx) {
       const s = since(t);
-      st = { s, says: shown(SAYS, t) };
+      st = { s, says: shown(TYPES, t) };
       Object.assign(fx, {
         vignette: 0.2,
         bloom:

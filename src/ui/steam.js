@@ -63,8 +63,8 @@ export const taskbar = (
   win,
   clock = '0:00',
   edge = false,
-) => `${at(0, 1032, 1920, 48, 'background:#202020')}<svg style="position:absolute;left:647px;top:1043px" width="27" height="27" viewBox="0 0 24 24"><path d="${win}" fill="#38b6ff"/></svg>${at(689, 1040, 247, 32, 'background:#3a3a3a;border-radius:16px', line(13, 8, '<circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500L14 14"/>', 17, '#e6e6e6') + word(41, 16, '搜索', 14.5, '#cfcfcf'))}${at(952, 1046, 22, 20, 'background:#bdbdbd;border-radius:3px') + at(957, 1041, 22, 20, 'background:#6f6f6f;border-radius:3px;z-index:-1')}<img src="assets/os/w_explorer.png" style="position:absolute;left:1047px;top:1042px;width:29px"><img src="assets/os/w_edge.png" style="position:absolute;left:1097px;top:1042px;width:29px">${at(1146, 1041, 30, 30, 'background:linear-gradient(135deg,#111d2e,#1387b8);border-radius:15px')}<svg style="position:absolute;left:1150px;top:1045px" width="22" height="22" viewBox="0 0 24 24"><path d="${steam}" fill="#fff"/></svg>${at(1154, 1075, 15, 3, 'background:#60cdff;border-radius:2px')}${edge ? at(1104, 1075, 15, 3, 'background:#60cdff;border-radius:2px') : ''}
-${line(1559, 1048, '<path d="M4 10l4-4 4 4"/>', 16, '#e6e6e6')}${word(1630, 1056, '中', 15.5, '#e6e6e6')}${word(1673, 1056, '拼', 15.5, '#e6e6e6')}${line(1715, 1047, '<path d="M2 3h12v8H2zM6 14h4"/>', 17, '#e6e6e6', 1.3)}${line(1742, 1047, '<path d="M3 6v4h2l4 3V3L5 6zM11 5.500a4 4 0 0 1 0 5"/>', 17, '#e6e6e6', 1.3)}${line(1770, 1047, '<path d="M2 5h11v6H2zM14.500 7v2"/><path d="M3.500 6.500h7v3h-7z" fill="#e6e6e6"/>', 20, '#e6e6e6', 1.2)}${word(1838, 1046, clock, 13, '#f0f0f0', 'width:36px;text-align:right')}${word(1806, 1065, '2026/12/24', 13, '#f0f0f0', 'width:68px;text-align:right')}${line(1881, 1047, '<path d="M4 11V7a4 4 0 0 1 8 0v4l1 1H3zM7 14h2"/>', 16, '#e6e6e6', 1.3)}`;
+) => `${at(0, 1032, 1920, 48, 'background:#202020')}<svg style="position:absolute;left:647px;top:1043px" width="27" height="27" viewBox="0 0 24 24"><path d="${win}" fill="#38b6ff"/></svg>${at(689, 1040, 247, 32, 'background:#3a3a3a;border-radius:16px', line(13, 8, '<circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500L14 14"/>', 17, '#e6e6e6') + word(41, 16, 'Search', 14.5, '#cfcfcf'))}${at(952, 1046, 22, 20, 'background:#bdbdbd;border-radius:3px') + at(957, 1041, 22, 20, 'background:#6f6f6f;border-radius:3px;z-index:-1')}<img src="assets/os/w_explorer.png" style="position:absolute;left:1047px;top:1042px;width:29px"><img src="assets/os/w_edge.png" style="position:absolute;left:1097px;top:1042px;width:29px">${at(1146, 1041, 30, 30, 'background:linear-gradient(135deg,#111d2e,#1387b8);border-radius:15px')}<svg style="position:absolute;left:1150px;top:1045px" width="22" height="22" viewBox="0 0 24 24"><path d="${steam}" fill="#fff"/></svg>${at(1154, 1075, 15, 3, 'background:#60cdff;border-radius:2px')}${edge ? at(1104, 1075, 15, 3, 'background:#60cdff;border-radius:2px') : ''}
+${line(1559, 1048, '<path d="M4 10l4-4 4 4"/>', 16, '#e6e6e6')}${word(1642, 1047, 'ENG', 12.5, '#e6e6e6')}${word(1648, 1065, 'US', 12.5, '#e6e6e6')}${line(1715, 1047, '<path d="M2 3h12v8H2zM6 14h4"/>', 17, '#e6e6e6', 1.3)}${line(1742, 1047, '<path d="M3 6v4h2l4 3V3L5 6zM11 5.500a4 4 0 0 1 0 5"/>', 17, '#e6e6e6', 1.3)}${line(1770, 1047, '<path d="M2 5h11v6H2zM14.500 7v2"/><path d="M3.500 6.500h7v3h-7z" fill="#e6e6e6"/>', 20, '#e6e6e6', 1.2)}${word(1838, 1046, clock, 13, '#f0f0f0', 'width:36px;text-align:right')}${word(1806, 1065, '12/24/2026', 13, '#f0f0f0', 'width:68px;text-align:right')}${line(1881, 1047, '<path d="M4 11V7a4 4 0 0 1 8 0v4l1 1H3zM7 14h2"/>', 16, '#e6e6e6', 1.3)}`;
 
 function page(steam, win, name = 'UNDERTALE') {
   const G = '#8b929a',
@@ -105,29 +105,36 @@ function page(steam, win, name = 'UNDERTALE') {
   const icon = (x, y, d) =>
     at(x, y, 36, 36, 'background:rgba(103,112,132,.24);border-radius:2px', line(9, 9, d, 18, '#c6cbd2', 1.7));
   return `<div style="position:relative;width:1280px;height:720px;overflow:hidden"><div style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(.6666667);transform-origin:0 0;background:#1f2329;${F};letter-spacing:.1px">
-${at(0, 0, 1920, 80, 'background:#191d25')}<svg style="position:absolute;left:17px;top:10px" width="16" height="16" viewBox="0 0 24 24"><path d="${steam}" fill="#c5c9d0"/></svg>${word(39, 18, 'Steam', 14, '#b8bcbf')}${['查看', '好友', '游戏', '帮助'].map((s, i) => word(94 + i * 43, 18, s, 14, '#b8bcbf')).join('')}
+${at(0, 0, 1920, 80, 'background:#191d25')}<svg style="position:absolute;left:17px;top:10px" width="16" height="16" viewBox="0 0 24 24"><path d="${steam}" fill="#c5c9d0"/></svg>${word(39, 18, 'Steam', 14, '#b8bcbf')}${[
+    ['View', 94],
+    ['Friends', 139],
+    ['Games', 201],
+    ['Help', 258],
+  ]
+    .map(([s, x]) => word(x, 18, s, 14, '#b8bcbf'))
+    .join('')}
 ${line(17, 39, '<path d="M9 3L4 8l5 5M4 8h10"/>', 18, '#9aa1aa', 1.8)}${line(53, 39, '<path d="M7 3l5 5-5 5M12 8H2"/>', 18, '#555c66', 1.8)}${[
-    ['商店', 86],
-    ['库', 149, 1],
-    ['社区', 192],
-    ['FRISK', 255],
+    ['STORE', 86],
+    ['LIBRARY', 166, 1],
+    ['COMMUNITY', 268],
+    ['FRISK', 408],
   ]
     .map(([s, x, a]) => word(x, 48, s, 20.5, a ? '#1a9fff' : '#dcdedf', 'font-weight:600'))
-    .join('')}${at(149, 61, 21, 3, 'background:#1a9fff')}
+    .join('')}${at(166, 61, 84, 3, 'background:#1a9fff')}
 ${at(1551, 7, 55, 24, 'background:#599bfc;border-radius:2px', line(20, 4, '<path d="M3 6v4h2l6 3V3L5 6zM13 6.500v3"/>', 16, '#fff', 1.8))}${at(1616, 7, 52, 24, 'background:#292c37;border-radius:2px', line(18, 4, '<path d="M4 11V7a4 4 0 0 1 8 0v4l1 1H3zM7 14h2"/>', 16, '#8b929a', 1.5))}${at(1677, 7, 83, 24, 'background:#3e4c20;border-radius:2px', word(33, 12, 'FRISK', 12.5, '#c9e08f', 'font-weight:600') + at(0, 0, 27, 24, 'background:#0b0d10', HEARTICON(5, 4, 16)))}
 ${line(1779, 11, '<path d="M2 3h12v8H2zM6 14h4"/>', 16, '#8b929a', 1.4)}${line(1824, 9, '<path d="M3 9h10"/>', 14, '#c5c9d0', 1.3)}${line(1859, 9, '<path d="M3 5h8v8H3zM5.500 5V3H13v7.500h-2"/>', 14, '#c5c9d0', 1.2)}${line(1895, 9, '<path d="M3 3l10 10M13 3L3 13"/>', 15, '#c5c9d0', 1.4)}
-${at(0, 80, 306, 901, 'background:#24282f')}${at(6, 84, 252, 30, 'background:#2b2f37') + word(15, 99, '主页', 14.5, L)}${at(264, 84, 36, 30, 'background:#2b2f37', [0, 1, 2, 3].map((i) => at(6 + (i % 2) * 13, 3 + (i >> 1) * 13, 11, 11, 'background:#6d747e')).join(''))}
-${at(6, 130, 200, 30, 'background:#2b2f37') + word(15, 145, '游戏', 14.5, L) + line(182, 137, '<path d="M4 6l4 4 4-4"/>', 16, '#c5c9d0')}${line(219, 137, '<path d="M8 13V3M4.500 6.500L8 3l3.500 3.500"/>', 16)}${line(256, 137, '<circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1.500"/>', 16)}${line(284, 137, '<circle cx="8" cy="8" r="6"/><path d="M7 5.500l3.500 2.500L7 10.500z"/>', 16)}
+${at(0, 80, 306, 901, 'background:#24282f')}${at(6, 84, 252, 30, 'background:#2b2f37') + word(15, 99, 'Home', 14.5, L)}${at(264, 84, 36, 30, 'background:#2b2f37', [0, 1, 2, 3].map((i) => at(6 + (i % 2) * 13, 3 + (i >> 1) * 13, 11, 11, 'background:#6d747e')).join(''))}
+${at(6, 130, 200, 30, 'background:#2b2f37') + word(15, 145, 'Games', 14.5, L) + line(182, 137, '<path d="M4 6l4 4 4-4"/>', 16, '#c5c9d0')}${line(219, 137, '<path d="M8 13V3M4.500 6.500L8 3l3.500 3.500"/>', 16)}${line(256, 137, '<circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1.500"/>', 16)}${line(284, 137, '<circle cx="8" cy="8" r="6"/><path d="M7 5.500l3.500 2.500L7 10.500z"/>', 16)}
 ${at(6, 168, 293, 30, 'background:#2b2f37') + line(16, 175, '<circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500L14 14"/>', 18, '#c5c9d0') + line(272, 175, '<path d="M2 4h12M4 8h8M6 12h4"/>', 18, '#c5c9d0')}
 ${list}${at(0, 955, 293, 25, 'background:#434e69')}${at(28, 956, 22, 22, 'background:#000') + HEARTICON(31, 959, 16) + word(56, 967, small, 14.5, '#fff')}
 ${at(306, 80, 1614, 901, 'background:linear-gradient(#22262d,#1d2026 60%,#1b1e23)')}${at(308, 405, 1600, 72, 'background:#23272e')}
-${line(604, 424, '<path d="M4.500 12.500a3 3 0 0 1-.3-6A4.200 4.200 0 0 1 12 6.200a3.200 3.200 0 0 1 0 6.300z" fill="#8b929a"/><path d="M6 9l1.600 1.600L10.500 7.800" stroke="#22262d"/>', 32, '#8b929a', 1)}${word(645, 428, '云状态', 14.5, '#b8bcbf') + word(645, 446, '已是最新', 14, G)}${word(758, 428, '最后运行日期', 14.5, '#b8bcbf') + word(758, 446, '今天', 14, G)}${line(890, 424, '<circle cx="8" cy="8" r="6.200" stroke-dasharray="1.200 1"/><path d="M8 4.500V8l2 1.500"/>', 28, '#8b929a', 1.2)}${word(930, 428, '游戏时间', 14.5, '#b8bcbf') + word(930, 446, '504.1 小时', 14, G)}
+${line(604, 424, '<path d="M4.500 12.500a3 3 0 0 1-.3-6A4.200 4.200 0 0 1 12 6.200a3.200 3.200 0 0 1 0 6.300z" fill="#8b929a"/><path d="M6 9l1.600 1.600L10.500 7.800" stroke="#22262d"/>', 32, '#8b929a', 1)}${word(645, 428, 'CLOUD STATUS', 13, '#b8bcbf') + word(645, 446, 'Up to date', 14, G)}${word(768, 428, 'LAST PLAYED', 13, '#b8bcbf') + word(768, 446, 'Today', 14, G)}${line(890, 424, '<circle cx="8" cy="8" r="6.200" stroke-dasharray="1.200 1"/><path d="M8 4.500V8l2 1.500"/>', 28, '#8b929a', 1.2)}${word(930, 428, 'PLAY TIME', 13, '#b8bcbf') + word(930, 446, '504.1 hours', 14, G)}
 ${icon(1755, 419, '<circle cx="8" cy="8" r="2.400"/><path d="M8 1.500v2M8 12.500v2M1.500 8h2M12.500 8h2M3.400 3.400l1.400 1.400M11.200 11.200l1.400 1.400M3.400 12.600l1.400-1.400M11.200 4.800l1.400-1.400"/>')}${icon(1801, 419, '<circle cx="8" cy="8" r="6.300"/><path d="M8 7.300v4M8 4.700v.1"/>')}${icon(1848, 419, '<path d="M8 13.500S2 9.800 2 6a3 3 0 0 1 6-1 3 3 0 0 1 6 1c0 3.800-6 7.500-6 7.500z" fill="#c6cbd2"/>')}
-${at(331, 477, 1554, 40, panel)}${['商店页面', '社区中心', '点数商店', '讨论区', '指南', '客服'].map((s, i) => word([355, 490, 625, 760, 881, 987][i], 497, s, 14.5, '#9ba1a9')).join('')}
-${at(331, 537, 1009, 70, 'background:#454853')}${word(357, 562, '您已经玩了 504 小时', 14.5, '#7fb2f0')}${word(357, 583, '您会将此游戏推荐给其他玩家吗？', 14.5, '#e6e8ea')}${[
-    [614, 94, '是'],
-    [715, 93, '否'],
-    [814, 95, '稍后再说'],
+${at(331, 477, 1554, 40, panel)}${['Store Page', 'Community Hub', 'Points Shop', 'Discussions', 'Guides', 'Support'].map((s, i) => word([355, 462, 600, 714, 828, 908][i], 497, s, 14.5, '#9ba1a9')).join('')}
+${at(331, 537, 1009, 70, 'background:#454853')}${word(357, 562, "You've played for 504 hours", 14.5, '#7fb2f0')}${word(357, 583, 'Would you recommend this game to other players?', 14.5, '#e6e8ea')}${[
+    [712, 84, 'Yes'],
+    [806, 80, 'No'],
+    [896, 112, 'Maybe Later'],
   ]
     .map(
       ([x, w, s], i) =>
@@ -147,11 +154,11 @@ ${at(331, 537, 1009, 70, 'background:#454853')}${word(357, 562, '您已经玩了
           : ''),
     )
     .join('')}
-${word(331, 638, '动态', 14.5, '#c5c9d0')}${at(331, 656, 1009, 35, 'background:#1b1e24') + word(342, 673.5, '将此游戏介绍给您的好友...', 14, '#7d848d', 'font-style:italic')}
-${day(721, '7月5日')}${face(758)}${word(381, 758, '<b style="color:#c9e08f">FRISK</b> 获得集换式卡牌', 14.5, G)}${at(345, 781, 995, 107, 'background:rgba(103,112,132,.10)')}${card(359, 789, FLOWEY, 1)}${card(455, 789, KING, 1)}${card(551, 789, TRI, 1)}
-${day(920, '6月9日')}${face(955)}${word(381, 955, '<b style="color:#c9e08f">FRISK</b> 第一次玩了', 14.5, G) + HEARTICON(498, 946, 20) + word(526, 955, small, 14.5, '#c5c9d0')}
-${word(1387, 547, '笔记', 14.5, '#c5c9d0')}${at(1387, 563, 498, 55, panel) + word(1816, 595, '新笔记', 14.5, '#9ba1a9')}${word(1387, 655, '集换式卡牌', 14.5, '#c5c9d0')}${at(1387, 671, 498, 65, 'background:rgba(120,128,146,.25)') + `<div style="position:absolute;left:1395px;top:677px;width:52px;height:52px;border-radius:30px;border:2px dashed #636a74"></div>` + word(1468, 693, '玩具刀', 14.5, '#dcdedf') + word(1468, 714, '100 经验值', 14.5, G)}${at(1387, 736, 498, 191, panel) + word(1398, 763, '剩余 3 张待收集的卡牌', 14.5, '#9ba1a9')}${card(1399, 783, KING, 0)}${card(1493, 783, null, 0)}${card(1588, 783, FLOWEY, 1)}${card(1682, 783, null, 0)}${card(1777, 783, TRI, 0)}${word(1729, 904, '查看我的集换式卡牌', 14.5, '#9ba1a9')}${word(1387, 965, '录像及截图', 14.5, '#c5c9d0')}
-${at(0, 981, 1920, 51, 'background:#191d25')}${at(17, 998, 18, 18, 'background:#8b929a', line(1, 1, '<path d="M8 3v10M3 8h10"/>', 16, '#191d25', 2.4))}${word(44, 1007, '添加游戏', 14.5, '#b8bcbf')}${line(912, 999, '<path d="M2 2h12v12H2zM8 4.500v5M5.500 7.500L8 10l2.500-2.500M5 12h6"/>', 17, '#b8bcbf')}${word(941, 1007, '管理下载', 14.5, '#b8bcbf')}${word(1807, 1007, '好友与聊天', 14.5, '#b8bcbf')}
+${word(331, 638, 'Activity', 14.5, '#c5c9d0')}${at(331, 656, 1009, 35, 'background:#1b1e24') + word(342, 673.5, 'Say something about this game to your friends...', 14, '#7d848d', 'font-style:italic')}
+${day(721, 'July 5')}${face(758)}${word(381, 758, '<b style="color:#c9e08f">FRISK</b> earned trading cards', 14.5, G)}${at(345, 781, 995, 107, 'background:rgba(103,112,132,.10)')}${card(359, 789, FLOWEY, 1)}${card(455, 789, KING, 1)}${card(551, 789, TRI, 1)}
+${day(920, 'June 9')}${face(955)}${word(381, 955, '<b style="color:#c9e08f">FRISK</b> played', 14.5, G) + HEARTICON(479, 946, 20) + word(506, 955, small + ' <span style="color:#8b929a">for the first time</span>', 14.5, '#c5c9d0')}
+${word(1387, 547, 'Notes', 14.5, '#c5c9d0')}${at(1387, 563, 498, 55, panel) + word(1804, 595, 'New Note', 14.5, '#9ba1a9')}${word(1387, 655, 'Trading Cards', 14.5, '#c5c9d0')}${at(1387, 671, 498, 65, 'background:rgba(120,128,146,.25)') + `<div style="position:absolute;left:1395px;top:677px;width:52px;height:52px;border-radius:30px;border:2px dashed #636a74"></div>` + word(1468, 693, 'Toy Knife', 14.5, '#dcdedf') + word(1468, 714, '100 XP', 14.5, G)}${at(1387, 736, 498, 191, panel) + word(1398, 763, '3 cards remaining to collect', 14.5, '#9ba1a9')}${card(1399, 783, KING, 0)}${card(1493, 783, null, 0)}${card(1588, 783, FLOWEY, 1)}${card(1682, 783, null, 0)}${card(1777, 783, TRI, 0)}${word(1734, 904, 'View my trading cards', 14.5, '#9ba1a9')}${word(1387, 965, 'Recordings & Screenshots', 14.5, '#c5c9d0')}
+${at(0, 981, 1920, 51, 'background:#191d25')}${at(17, 998, 18, 18, 'background:#8b929a', line(1, 1, '<path d="M8 3v10M3 8h10"/>', 16, '#191d25', 2.4))}${word(44, 1007, 'Add a Game', 14.5, '#b8bcbf')}${line(912, 999, '<path d="M2 2h12v12H2zM8 4.500v5M5.500 7.500L8 10l2.500-2.500M5 12h6"/>', 17, '#b8bcbf')}${word(941, 1007, 'Manage Downloads', 14.5, '#b8bcbf')}${word(1800, 1007, 'Friends & Chat', 14.5, '#b8bcbf')}
 ${taskbar(steam, win)}
 </div></div>`;
 }
@@ -230,13 +237,13 @@ export async function steam(S, { order = 0.3, other = [], name = 'UNDERTALE', li
       'linear-gradient(90deg,#95d33a,#76b83f)',
       '#67ae56',
       '<path d="M1.500 1l9.500 5.500L1.500 12z" fill="#fff"/>',
-      '开始游戏',
+      'PLAY',
     ),
     stop = button(
       'linear-gradient(90deg,#47b4ff,#2a86f0)',
       '#2f79cf',
       '<path d="M2 2l8 9M10 2l-8 9" stroke="#fff" stroke-width="1.800"/>',
-      '停止',
+      'STOP',
     );
 
   const task = S.add({

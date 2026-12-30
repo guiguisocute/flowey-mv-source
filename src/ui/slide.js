@@ -141,7 +141,7 @@ function dotsOf(str, x, y) {
   return o;
 }
 
-export async function slide(S, { lines, keep, order = 2, dust = true, ...o }) {
+export async function slide(S, { lines, order = 2, dust = true, ...o }) {
   const im = await bytes('assets/intro/panel.png'),
     px = new Uint8Array(W * 112 * 4),
     G = await grown(S),
@@ -167,7 +167,8 @@ export async function slide(S, { lines, keep, order = 2, dust = true, ...o }) {
   let fall = null,
     n = 0;
   if (dust) {
-    const word = lines[1].slice(keep),
+    const word = lines[2],
+      wideOf = (str) => [...str].reduce((a, c) => a + glyph(c).w + (glyph(c).w > 8 ? GAP : 0), 0),
       put = (list, kind, dx, copy) =>
         list.forEach(([x, y, l]) => {
           const X = x + 60;
@@ -186,22 +187,22 @@ export async function slide(S, { lines, keep, order = 2, dust = true, ...o }) {
           ]);
         }
     put(dotsOf(lines[0], ...TEXT), 1, 0, 0);
-    put(dotsOf(lines[1].slice(0, keep), TEXT[0], TEXT[1] + LEAD), 1, 0, 0);
-    const wx = TEXT[0] + keep * (16 + GAP),
-      wy = TEXT[1] + LEAD,
-      wide = word.length * (16 + GAP);
+    put(dotsOf(lines[1], TEXT[0], TEXT[1] + LEAD), 1, 0, 0);
+    const wx = TEXT[0],
+      wy = TEXT[1] + 2 * LEAD,
+      wide = wideOf(word) + 10;
     put(dotsOf(word, wx, wy), 2, 0, 0);
 
     const E = [];
-    for (let r = -10; r <= 3; r++)
-      for (let c = -2; c <= 3; c++) {
+    for (let r = -11; r <= 2; r++)
+      for (let c = -2; c <= 2; c++) {
         const x = wx + c * wide,
           y = wy + r * LEAD;
         if (
           y > 236 ||
           y < -12 ||
-          (r === 0 && c <= 0 && x + wide > TEXT[0]) ||
-          (r === -1 && x < 206 && x + wide > TEXT[0]) ||
+          (r === 0 && c === 0) ||
+          ((r === -1 || r === -2) && x < 206 && x + wide > TEXT[0]) ||
           (y > 10 && y < 146 && x + wide > 54 && x < 268)
         )
           continue;

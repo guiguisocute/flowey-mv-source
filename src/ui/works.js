@@ -27,7 +27,7 @@ const C = { k: '#c586c0', v: '#4fc1ff', p: '#9cdcfe', n: '#b5cea8', s: '#ce9178'
 const CODE = [
   [
     ['// 0:18 ', C.c],
-    ['这一次，让大家都活下来', C.c],
+    ['this time, let everyone live', C.c],
   ],
   [
     ['export const ', C.k],
@@ -60,20 +60,32 @@ function editor(code) {
     W = WIN[2],
     side = 640;
   return `<div style="position:relative;width:${W}px;height:${H}px;background:#1f1f1f;border-radius:14px;overflow:hidden;${UI};box-shadow:inset 0 0 0 1.5px #454545">
-${at(0, 0, W, 64, 'background:#181818;border-bottom:1.5px solid #2b2b2b')}<svg style="position:absolute;left:24px;top:17px" width="30" height="30" viewBox="0 0 24 24"><path d="${code}" fill="#23a9f2"/></svg>${['文件', '编辑', '选择', '查看', '转到', '运行', '终端'].map((s, i) => word(84 + i * 74, 32, s, 24, '#cccccc')).join('')}${at(790, 12, 640, 40, 'background:#2a2a2a;border:1.5px solid #3f3f3f;border-radius:9px;box-sizing:border-box', word(230, 19, 'flowry-mv', 23, '#b9b9b9'))}${icon(W - 210, 20, 24, '<path d="M4 12h16"/>', '#cccccc')}${icon(W - 130, 20, 24, '<path d="M5 5h14v14H5z"/>', '#cccccc')}${icon(W - 52, 20, 24, '<path d="M4 4l16 16M20 4L4 20"/>', '#cccccc')}
+${at(0, 0, W, 64, 'background:#181818;border-bottom:1.5px solid #2b2b2b')}<svg style="position:absolute;left:24px;top:17px" width="30" height="30" viewBox="0 0 24 24"><path d="${code}" fill="#23a9f2"/></svg>${[
+    ['File', 84],
+    ['Edit', 146],
+    ['Selection', 210],
+    ['View', 330],
+    ['Go', 400],
+    ['Run', 452],
+    ['Terminal', 514],
+  ]
+    .map(([s, x]) => word(x, 32, s, 24, '#cccccc'))
+    .join(
+      '',
+    )}${at(790, 12, 640, 40, 'background:#2a2a2a;border:1.5px solid #3f3f3f;border-radius:9px;box-sizing:border-box', word(230, 19, 'flowry-mv', 23, '#b9b9b9'))}${icon(W - 210, 20, 24, '<path d="M4 12h16"/>', '#cccccc')}${icon(W - 130, 20, 24, '<path d="M5 5h14v14H5z"/>', '#cccccc')}${icon(W - 52, 20, 24, '<path d="M4 4l16 16M20 4L4 20"/>', '#cccccc')}
 ${at(0, 65, 84, H - 65, 'background:#181818;border-right:1.5px solid #2b2b2b')}${at(0, 78, 3, 72, 'background:#0078d4')}${icon(22, 94, 40, '<path d="M14 3H7v14h12V8zM14 3v5h5M5 7v14h10"/>', '#ffffff', 1.4)}${icon(22, 176, 40, '<circle cx="14" cy="10" r="6"/><path d="M9.500 14.500L4 20"/>', '#868686', 1.4)}${icon(22, 258, 40, '<circle cx="7" cy="5" r="2.200"/><circle cx="7" cy="19" r="2.200"/><circle cx="17" cy="8" r="2.200"/><path d="M7 7.200v9.600M17 10.200c0 4-6 3-9 6"/>', '#868686', 1.4)}${icon(22, 340, 40, '<path d="M8 4l12 8-12 8z"/>', '#868686', 1.4)}
-${at(85, 65, side - 85, H - 65, 'background:#181818;border-right:1.5px solid #2b2b2b')}${word(112, 100, '资源管理器', 23, '#cccccc', 'letter-spacing:1px')}${chev(98, 160, 1)}${word(128, 160, 'PROJECTS', 24, '#cccccc', 'font-weight:700')}
+${at(85, 65, side - 85, H - 65, 'background:#181818;border-right:1.5px solid #2b2b2b')}${word(112, 100, 'EXPLORER', 21, '#cccccc', 'letter-spacing:1px')}${chev(98, 160, 1)}${word(128, 160, 'PROJECTS', 24, '#cccccc', 'font-weight:700')}
 ${TREE.map((s, i) => chev(112, TOP + i * ROW) + folder(144, TOP + i * ROW) + word(190, TOP + i * ROW, s, 33, '#d6d6d6')).join('')}${chev(112, TOP + 4 * ROW, 1)}${folder(144, TOP + 4 * ROW)}${word(190, TOP + 4 * ROW, 'flowry-mv/', 33, '#d6d6d6')}${['flowey.js', 'souls.js', 'ending.js'].map((s, i) => at(196, TOP + (5 + i) * ROW - 14, 26, 28, 'background:#e8d44d;border-radius:3px', `<div style="${MONO};font-size:15px;font-weight:700;line-height:32px;text-align:right;color:#1f1f1f;padding-right:3px">JS</div>`) + word(236, TOP + (5 + i) * ROW, s, 33, i === 2 ? RED : '#e2c08d')).join('')}
 ${at(side, 65, W - side, 60, 'background:#181818;border-bottom:1.5px solid #2b2b2b')}${at(side, 65, 300, 61, 'background:#1f1f1f;border-top:3px solid #0078d4;box-sizing:border-box', word(66, 28, 'flowey.js', 27, '#ffffff'))}${at(side + 26, 82, 26, 28, 'background:#e8d44d;border-radius:3px')}${word(side + 340, 96, 'ending.js', 27, '#9d9d9d')}
 ${CODE.map((l, i) => word(side + 40, 160 + i * 46, `${i + 1}`, 28, '#6e7681', MONO) + `<div style="position:absolute;left:${side + 96}px;top:${160 + i * 46 - 21}px;font-size:28px;line-height:42px;white-space:pre;${MONO}">${l.map(([s, c]) => `<span style="color:${c}">${s}</span>`).join('')}</div>`).join('')}
-${at(side, 880, W - side, H - 880 - 44, 'background:#181818;border-top:1.5px solid #2b2b2b')}${['问题', '输出', '调试控制台', '终端'].map((s, i) => word(side + 36 + [0, 90, 180, 330][i], 912, s, 24, i === 3 ? '#ffffff' : '#9d9d9d')).join('')}
+${at(side, 880, W - side, H - 880 - 44, 'background:#181818;border-top:1.5px solid #2b2b2b')}${['PROBLEMS', 'OUTPUT', 'DEBUG CONSOLE', 'TERMINAL'].map((s, i) => word(side + 36 + [0, 150, 270, 480][i], 912, s, 21, i === 3 ? '#ffffff' : '#9d9d9d')).join('')}
 ${at(0, H - 44, W, 44, 'background:#b3150f', word(26, 21, 'main*', 23, '#ffffff') + word(150, 21, 'TOKEN: ∞', 23, '#ffffff'))}</div>`;
 }
 
 const taken = (s) =>
   `<div style="position:relative;width:555px;height:${ROW}px;background:#8f1410;${UI}">${icon(27, ROW / 2 - 11, 22, '<path d="M9 5l7 7-7 7"/>', '#ffffff', 1.9)}<img src="${FL}Overworld/spr_flowey_1.png" style="position:absolute;left:55px;top:4px;width:42px;height:42px;image-rendering:pixelated">${word(105, ROW / 2, s, 33, '#ffffff', 'font-weight:600')}</div>`;
 const terminal = (n) =>
-  `<div style="position:relative;width:1540px;height:${n * 46 + 60}px;${MONO};font-size:34px;line-height:46px;white-space:pre">${at(10, 0, 1500, 46, 'color:#d4d4d4', '<span style="color:#6fa8ff">&gt;</span> 换一个好一点的结局。')}${Array.from({ length: n }, (_, i) => at(10, 46 * (i + 1), 1520, 46, `color:${i % 3 === 1 ? '#ffffff;background:#a31712' : RED}`, 'SYSTEM PROMPT HIJACKED' + (i % 2 ? '  SYSTEM PROMPT HIJACKED' : '') + (i % 4 === 3 ? '  SYSTEM PROMPT HIJACKED' : ''))).join('')}</div>`;
+  `<div style="position:relative;width:1540px;height:${n * 46 + 60}px;${MONO};font-size:34px;line-height:46px;white-space:pre">${at(10, 0, 1500, 46, 'color:#d4d4d4', '<span style="color:#6fa8ff">&gt;</span> give them a better ending.')}${Array.from({ length: n }, (_, i) => at(10, 46 * (i + 1), 1520, 46, `color:${i % 3 === 1 ? '#ffffff;background:#a31712' : RED}`, 'SYSTEM PROMPT HIJACKED' + (i % 2 ? '  SYSTEM PROMPT HIJACKED' : '') + (i % 4 === 3 ? '  SYSTEM PROMPT HIJACKED' : ''))).join('')}</div>`;
 
 const paper = `vec4 draw(vec2 q){ vec2 u = q/uSize, d = (u - vec2(.62, .40))*vec2(1.7, 1.); float n = fbm(u*vec2(3.2, 2.) + 4.); vec3 c = mix(vec3(.050, .070, .115), vec3(.115, .150, .215), exp(-dot(d, d)*3.)*(.5 + .8*n)); return vec4(c, 1.); }`;
 
@@ -161,7 +173,7 @@ export async function works(S, { order = 0 } = {}) {
       '" fill="#ff0000"/></svg>',
     bx = W / 2 - 230;
   const bar = S.add({
-    html: `<div style="position:relative;width:${W}px;height:72px;background:#1c1f26;border-top:1.5px solid #353a44;box-sizing:border-box;${UI}">${app(bx, svg(win, '#38b6ff'))}${app(bx + 66, icon(9, 9, 32, '<circle cx="10" cy="10" r="7"/><path d="M15.500 15.500L21 21"/>', '#e6e6e6', 2))}${app(bx + 132, png('w_explorer'))}${app(bx + 198, png('w_edge'))}${app(bx + 264, svg(code, '#23a9f2'), 1)}${app(bx + 330, svg(steam, '#ffffff'), 1)}${app(bx + 396, heart, 1)}${word(W - 150, 23, '0:18', 23, '#f0f0f0', 'width:110px;text-align:right')}${word(W - 190, 51, '2026/12/24', 23, '#f0f0f0', 'width:150px;text-align:right')}</div>`,
+    html: `<div style="position:relative;width:${W}px;height:72px;background:#1c1f26;border-top:1.5px solid #353a44;box-sizing:border-box;${UI}">${app(bx, svg(win, '#38b6ff'))}${app(bx + 66, icon(9, 9, 32, '<circle cx="10" cy="10" r="7"/><path d="M15.500 15.500L21 21"/>', '#e6e6e6', 2))}${app(bx + 132, png('w_explorer'))}${app(bx + 198, png('w_edge'))}${app(bx + 264, svg(code, '#23a9f2'), 1)}${app(bx + 330, svg(steam, '#ffffff'), 1)}${app(bx + 396, heart, 1)}${word(W - 150, 23, '0:18', 23, '#f0f0f0', 'width:110px;text-align:right')}${word(W - 190, 51, '12/24/2026', 23, '#f0f0f0', 'width:150px;text-align:right')}</div>`,
     wrap: false,
     w: W,
     h: 72,

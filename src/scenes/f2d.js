@@ -123,7 +123,7 @@ async function build(S) {
     board = await target(S, { order: 48.4 }),
     life = lifebar(S),
     boss = bossbar(S);
-  const said = order(S, [BOX.says]),
+  const said = order(S, ['> FILE 3 LOADED'], [[1, 2, 4, 6, 7, 8, 9, 11, 13, 15]]),
     red = prompt(S, { w: 560, h: 122, dot: 3.4, order: 24.6 }),
     BIG = 1.2;
   let tf = 0,

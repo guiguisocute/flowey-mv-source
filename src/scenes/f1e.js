@@ -297,6 +297,30 @@ export const SAYS = [
   ],
 ];
 
+const SHOWS = [
+  ['* No...', [NO[0], NO[0], NO[0], NO[0] + 0.3, NO[1], (NO[1] + NO[2]) / 2, NO[2]], 4],
+  ['* NO!!!', [NO2, NO2, NO2, NO2 + 0.2, NO2 + 1.6, NO2 + 3.2, NO2 + 4], 7.2],
+  [
+    "* This CAN'T be happening!!!",
+    [
+      ...Array(7).fill(HOW),
+      ...[1.7, 1.7, 1.9, 2.1, 2.3, 2.5].map((q) => HOW + q),
+      ...[2.6, 2.6, 2.9].map((q) => HOW + q),
+      ...[5.1, 5.1, 5.25, 5.4, 5.55, 5.7, 5.85, 6, 6.15, 6.2, 6.5, 6.8, 7.1].map((q) => HOW + q),
+    ].slice(0, 28),
+    3.8,
+  ],
+  [
+    '* You... YOU...',
+    [
+      ...[0, 0, 0, 0.2, 0.4, 2.4, 3.3, 4.2].map((q) => YOU[0] + q),
+      ...[0, 0, 0.2, 0.4, 2.2, 3.1, 4].map((q) => YOU[1] + q),
+    ],
+    3.6,
+  ],
+];
+if (SHOWS.some(([w, T]) => w.length !== T.length)) throw new Error('f1e: a letter without its time');
+
 const wound = (s, t) => {
   if (s < RUNS) return s < LOADED ? {} : { life: 0, torn: 3 + 9 * Math.exp(-((s - LOADED) * SIX) / 0.12) };
   if (s >= HELD) return { life: 1, torn: 22 * Math.exp(-((s - HELD) * SIX) / 0.07) };
@@ -446,8 +470,8 @@ async function build(S) {
   const tape = S.add({ frag: TAPE, w: 1280, h: 720, x: 0, y: 0, px: 0, py: 0, order: 1, vis: false, texs: [sheet] }),
     life = lifebar(S),
     boss = bossbar(S),
-    says = SAYS.map(([str]) => cry(S, str)),
-    loaded = text(S, ['档案 3 已读取'], { x: 44, y: 644, k: 2.75, over: true, order: 62 }),
+    says = SHOWS.map(([str]) => cry(S, str)),
+    loaded = text(S, ['FILE 3 LOADED'], { x: 44, y: 644, k: 2.75, over: true, order: 62 }),
     theirs = S.plates.slice(0, S.plates.indexOf(tape));
   let tf = 0,
     ti = 0;
@@ -509,8 +533,9 @@ async function build(S) {
         if (b) c.y += 13 * Math.min(1.2, b[1]) * kick((s - b[0]) * SIX, 0.2, 0.55);
       }
 
-      for (const [i, [, T, out, k, shake]] of SAYS.entries()) {
-        const n = s >= out ? 0 : T.filter((q) => s >= q - 1e-6).length,
+      for (const [i, [, T, out, , shake]] of SAYS.entries()) {
+        const [, TE, k] = SHOWS[i],
+          n = s >= out ? 0 : TE.filter((q) => s >= q - 1e-6).length,
           v = (s - (T.findLast((q) => s >= q) ?? 0)) * SIX,
           more = i === 3 ? 1.6 * norm(s, SHAKES, LOADED) : 0;
         says[i].show(n, {

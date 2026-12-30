@@ -3,15 +3,15 @@ import { line, sprite } from '../ui/pix.js';
 import * as G from './ending.js';
 
 export const ROLES = [
-  ['原作', 'UNDERTALE', 'Toby Fox'],
-  ['原曲', 'Toby Fox「Your Best Nightmare」「Finale」'],
-  ['Remix', 'DM DOKURO「g a r d e n」'],
-  ['导演', '可爱归归'],
-  ['剧本', '可爱归归', 'Claude Opus 5.6', 'Gemini 4 Neon'],
-  ['画面·镜头·程序', 'Claude Opus 5.6'],
-  ['音效', 'UNDERTALE', 'Claude Opus 5.6'],
-  ['音乐分析·试听', 'GPT-6.3 Astra', 'Gemini 4 Neon'],
-  ['美术素材', 'UNDERTALE', 'Nano Banana 3', 'Codex'],
+  ['Original game', 'UNDERTALE', 'Toby Fox'],
+  ['Original music', 'Toby Fox "Your Best Nightmare", "Finale"'],
+  ['Remix', 'DM DOKURO "g a r d e n"'],
+  ['Director', 'guiguisocute'],
+  ['Script', 'guiguisocute', 'Claude Opus 5.6', 'Gemini 4 Neon'],
+  ['Visuals, camera, code', 'Claude Opus 5.6'],
+  ['Sound effects', 'UNDERTALE', 'Claude Opus 5.6'],
+  ['Music analysis, listening', 'GPT-6.3 Astra', 'Gemini 4 Neon'],
+  ['Art assets', 'UNDERTALE', 'Nano Banana 3', 'Codex'],
 ];
 const BIG = 6,
   K = 2,
@@ -27,14 +27,16 @@ async function build(S) {
       p.over = true;
       return p;
     },
-    word = [...G.WORD].map((ch, i) =>
+    before = G.WORD.map((_, i) => G.WORD.slice(0, i).join(' ').length + (i && i < 3 ? 1 : 0)),
+    all = before.at(-1) + 3,
+    word = G.WORD.map((s, i) =>
       over(
-        sprite(S, line(S, ch).tex, {
+        sprite(S, line(S, s).tex, {
           k: BIG,
           order: 10,
           vis: false,
-          x: 640 + (i - 2) * 19 * BIG + BIG,
-          y: 360 - 8 * BIG,
+          x: 640 + (before[i] - all / 2) * 8 * BIG,
+          y: 360 - 9.5 * BIG,
         }),
       ),
     );

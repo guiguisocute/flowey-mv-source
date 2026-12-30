@@ -1,6 +1,6 @@
 import { lerp, sstep, hash, spring, kick, rig, round } from '../engine/anim.js';
 import { slide, K, SIDE, TEXT, GAP, LEAD } from '../ui/slide.js';
-import { text, typing, shown, frame } from '../ui/pix.js';
+import { text, typing, shown, over, frame } from '../ui/pix.js';
 import { osc } from '../ui/rubber.js';
 import { SHAFTS } from '../ui/light.js';
 
@@ -12,7 +12,14 @@ export const OPEN = 5.06,
   OFF = round(2);
 export const LINES = ['有一天，他们全部', '消失得无影无踪。'],
   KEEP = 3,
-  TYPE = typing(LINES.join(''), 5.2, 0.068).map((x, i) => x + (i > 3 ? 0.12 : 0));
+  TYPE = typing(LINES.join(''), 5.2, 0.068).map((x, i) => x + (i > 3 ? 0.12 : 0)),
+  EN = ['One day, they all', 'disappeared', 'without a trace.'],
+  SHOWS = [
+    ['One day, ', 0, 4],
+    ['they all', 4, 8],
+    ['disappeared', 8, 11],
+    ['without a trace.', 11, 16],
+  ].flatMap(([l, a, b]) => over(l, TYPE.slice(a, b), TYPE[b]));
 
 export const LAST = 7.86,
   GONE = 8.1,
@@ -35,7 +42,7 @@ export const lamp = (t) => {
 export const look = (t) => (t < 6.02 ? [4, 0] : t < 6.1 ? [2, 1] : [0, 2]);
 
 export const written = (S, o) =>
-  text(S, LINES, { x: SIDE + TEXT[0] * K, y: TEXT[1] * K, k: K, gap: GAP, lead: LEAD, order: 3, ...o });
+  text(S, EN, { x: SIDE + TEXT[0] * K, y: TEXT[1] * K, k: K, gap: GAP, lead: LEAD, order: 3, ...o });
 export const WHOLE = [
   [0, 0, 0, 1],
   [0, 0, 0, 1],
@@ -59,17 +66,17 @@ const cam = rig([
 ]);
 
 async function build(S) {
-  const P = await slide(S, { lines: LINES, keep: KEEP }),
+  const P = await slide(S, { lines: EN }),
     W = written(S),
     at = (s, x, y, color, extra) =>
       text(S, [s], { x: SIDE + x * K, y: y * K, k: K, gap: GAP, color, order: 3, ...extra }),
     white = [1, 1, 1],
     menu = [
       [at('Flowey', 68, 160, white), at('LV 9999', 134, 160, white), at('9999:99', 203, 160, white)],
-      [at('我的世界', 68, 178, white), at('TOKEN: ∞', 187, 178, white)],
-      [at('继续', 84, 203, white), at('重新开始', 174, 203, white)],
+      [at('My World', 68, 178, white), at('TOKEN: ∞', 187, 178, white)],
+      [at('Continue', 84, 203, white), at('Restart', 174, 203, white)],
     ],
-    go = at('继续', 84, 203, [1, 1, 0]);
+    go = at('Continue', 84, 203, [1, 1, 0]);
   let face = 0,
     shake = 0,
     sq = 1;
@@ -149,7 +156,7 @@ async function build(S) {
         P.set(t, { lamp: L, pieces, torn: true, who: { n: 14, k: 6, light: 0.42 * Math.exp(-(t - OFF) / 0.075) }, T });
         P.paper.vis = P.fall.vis = false;
       }
-      if (s <= 0) W.show(shown(TYPE, t));
+      if (s <= 0) W.show(shown(SHOWS, t));
       menu.forEach((row, i) => {
         const q = t - MENU[i];
         if (q < 0 || dark) return;

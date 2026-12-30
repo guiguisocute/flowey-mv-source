@@ -40,6 +40,7 @@ export const TYPES = [0.8, 33.4],
   PETAL = 6,
   OPENS = 9.6,
   TURNS = 12,
+  PEEPS = 42,
   SEA = 46,
   HIGH = 54,
   SPELLS = 57,
@@ -108,10 +109,20 @@ const against = (side, u, turn, line = LINES[side]) => {
   return q;
 };
 
-const tide = (x, s) => {
-  const up = E.outs(norm(s, SEA, SEA + 3.4)) * (1 - E.io(norm(s, HIGH + 1.6, SPELLS + 1))),
-    w = s - SEA;
-  return up * Math.max(26, 96 + 46 * Math.sin(x / 118 - 0.55 * w) + 20 * Math.sin(x / 51 + 0.8 * w));
+export const tide = (x, s) => {
+  const z = SEA + Math.max(0, x - 440) / 110,
+    down = 1 - E.io(norm(s, HIGH + 1.6, SPELLS + 1)),
+    w = s - SEA,
+    k = hash(Math.round(x) * 0.37),
+    tips = (13 + 7 * k) * E.outs(norm(s, PEEPS + 0.35 * k, PEEPS + 0.7 + 0.35 * k));
+  return (
+    down *
+    Math.max(
+      tips,
+      E.outs(norm(s, z, z + 3.4)) *
+        Math.max(26, 96 + 46 * Math.sin(x / 118 - 0.55 * w) + 20 * Math.sin(x / 51 + 0.8 * w)),
+    )
+  );
 };
 
 const RIDES = [...SPLASHES, HIGH],
@@ -290,8 +301,8 @@ export const flower = (s, t) => {
 
 export const heart = stays(
     [
-      [12.4, [500, 540]],
-      [35.2, [972, 326]],
+      [13.6, [584, 540]],
+      [43.9, [900, 326]],
     ],
     when,
     HOME,
@@ -390,20 +401,22 @@ export async function build(S, own = {}) {
         S,
         [
           ['> import ', WHITE],
-          ['蓝心重力 & 骨海', KING],
+          ['Blue Attack & Bones', KING],
           [' // from Papyrus', [0.6, 0.6, 0.64]],
         ],
         K2,
         37,
+        [9, 9, 16],
       ),
       written(
         S,
         [
           ['> ', WHITE],
-          ['尝尝最酷炫的特殊攻击！', WHITE],
+          ['BEHOLD MY COOLEST SPECIAL ATTACK!', WHITE],
         ],
         K2,
         37,
+        [2, 11],
       ),
     ],
     WORD = spelt('COOL DUDE');
@@ -572,7 +585,7 @@ export async function build(S, own = {}) {
         }
       }
 
-      if (s > SEA - 0.2 && s < SPELLS + 1.4)
+      if (s > PEEPS - 0.1 && s < SPELLS + 1.4)
         for (let j = 0; j < 2; j++)
           for (let i = 0; i < 38; i++) {
             const x = BIG[0] + 30 + 30.6 * i + (j ? 15 : 0),

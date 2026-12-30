@@ -102,9 +102,9 @@ export function finder(S, { thin = false } = {}) {
 
 export function rating(S, { x = 44, y = 86, k = 2.5, k2 = 3.5 } = {}) {
   const o = { over: true, order: 64 },
-    name = text(S, ['收视率'], { x, y, k, ...o }),
+    name = text(S, ['RATINGS'], { x, y, k, ...o }),
     D = line(S, '01234567890'),
-    X = x + 51 * k + 10,
+    X = x + 56 * k + 10,
     Y = y - 12,
     W = 8 * k2,
     cell = () => sprite(S, D.tex, { k: k2, x: X, y: Y, rect: [0, 0, 8, 20], vis: false, ...o }),

@@ -24,7 +24,7 @@ export function title(S, over = 1, name = 'UNDERTALE') {
   [
     [name, '#1b1b1b', 0],
     [name, '#1b1b1b', 1],
-    [name + '（未响应）', '#5d5d5d', over],
+    [name + ' (Not Responding)', '#5d5d5d', over],
   ].forEach(([s, ink, hot], i) => {
     const y = i * TOP,
       m = y + TOP / 2,

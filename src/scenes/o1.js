@@ -1,6 +1,6 @@
 import { E, lerp, sstep, norm, on, hash, spring, springs, kick, nudge, rig } from '../engine/anim.js';
 import { J as JAR, DOT, KINDS, soulAt, far, deep, seen, hall, burst } from '../ui/hall.js';
-import { sprite, text, bubble, frame, typing, shown, SOUL, HALL } from '../ui/pix.js';
+import { sprite, text, bubble, frame, typing, shown, spread, SOUL, HALL } from '../ui/pix.js';
 import { osc, wob, flower, jelly, skin, breath } from '../ui/rubber.js';
 import { ROUND, SHAFTS, pools } from '../ui/light.js';
 import { BLACKHOLE, RIPPLE } from '../ui/hole.js';
@@ -22,11 +22,37 @@ export const RUN = [
   ],
   UP = at(1.42);
 export const SAY = [
-  { s: ['你个', '蠢货。'], t: at(2.15), step: 0.14, face: 'plain', end: at(3.45) },
-  { s: ['你还是', '不长记性。'], t: at(3.55), step: 0.14, face: 'pissed', end: at(5.35) },
-  { s: ['在这个', '世界中……'], t: at(5.45), step: 0.14, dots: 0.22, face: 'sassy', end: at(7.1) },
-  { s: ['不是杀人', '就是被杀。'], t: at(7.2), step: 0.23, face: 'evil', end: at(9.35), rest: 0.1 },
-].map((q) => ({ ...q, times: typing(q.s.join(''), q.t, q.step, q.dots).map((x, i) => x + (i > 3 ? q.rest || 0 : 0)) }));
+  { s: ['你个', '蠢货。'], en: ['You', 'IDIOT.'], t: at(2.15), step: 0.14, face: 'plain', end: at(3.45) },
+  {
+    s: ['你还是', '不长记性。'],
+    en: ["You haven't", 'learned', 'a thing.'],
+    t: at(3.55),
+    step: 0.14,
+    face: 'pissed',
+    end: at(5.35),
+  },
+  {
+    s: ['在这个', '世界中……'],
+    en: ['In this', 'world...'],
+    t: at(5.45),
+    step: 0.14,
+    dots: 0.22,
+    face: 'sassy',
+    end: at(7.1),
+  },
+  {
+    s: ['不是杀人', '就是被杀。'],
+    en: ["It's KILL", 'or BE', 'killed.'],
+    parts: ["It's KILL", 'or BEkilled.'],
+    t: at(7.2),
+    step: 0.23,
+    face: 'evil',
+    end: at(9.35),
+    rest: 0.1,
+  },
+]
+  .map((q) => ({ ...q, times: typing(q.s.join(''), q.t, q.step, q.dots).map((x, i) => x + (i > 3 ? q.rest || 0 : 0)) }))
+  .map((q) => ({ ...q, shows: spread(q.parts || q.en, q.s, q.times) }));
 
 export const LAUGH = at(9.35),
   DEEP = 0.87,
@@ -225,14 +251,16 @@ async function build(S) {
     lower = skin(S);
   const TK = FK / 2,
     says = SAY.map((q, i) => {
-      const w = [72, 104, 104, 104][i],
-        h = 54,
+      const w = [72, 114, 90, 98][i],
+        h = [54, 74, 54, 74][i],
         x = FOOT[0] + 24.5 * FK,
-        y = FOOT[1] - 36 * FK;
+        up = i % 2 ? 15 : 0,
+        y = FOOT[1] - 36 * FK - up * TK;
       return {
         ...q,
-        b: bubble(S, w, h, { k: TK, order: 16, beak: 17, x, y, vis: false }),
-        w: text(S, q.s, { k: TK, x: x + 17 * TK, y: y + 8 * TK, color: [0, 0, 0], order: 17 }),
+        up,
+        b: bubble(S, w, h, { k: TK, order: 16, beak: 17 + up, x, y, vis: false }),
+        w: text(S, q.en, { k: TK, x: x + 17 * TK, y: y + 8 * TK, color: [0, 0, 0], order: 17 }),
       };
     });
   const wind = breath(S, 190),
@@ -581,7 +609,7 @@ async function build(S) {
         const s = t - q.t + 0.1,
           go = sstep(t, q.end - 0.06, q.end);
         if (s <= 0 || go >= 1) return;
-        const by = 17 * TK,
+        const by = (17 + q.up) * TK,
           k = spring(s, 0.2, 0.55),
           loud = i === 3 && t > q.times[4],
           jx = loud ? (hash(Math.floor(t * 18)) - 0.5) * 5 : 0,
@@ -593,7 +621,7 @@ async function build(S) {
           s: k * (1 - 0.5 * go) * (loud ? 1 + 0.05 * wob(t - q.times[4], 0.2, 0.15) : 1),
           a: 1 - go,
         });
-        if (go <= 0 && s > 0.08) q.w.show(shown(q.times, t), { dx: jx, dy: jy });
+        if (go <= 0 && s > 0.08) q.w.show(shown(q.shows, t), { dx: jx, dy: jy });
       });
 
       H.light.v0 = [dim, dim, dim, 0];

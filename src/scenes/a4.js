@@ -12,7 +12,7 @@ import { typist, drawn, shade } from '../ui/typist.js';
 import { grasp, tip } from '../ui/crumple.js';
 import { THINGS } from '../data/desk.js';
 import { LIFESIZE } from './m1.js';
-import { BUGS, SAID, STALKS, LIFE, WAKE, REST, TORN, BOMBS, lens as BEFORE, watching, boardAt } from './m4.js';
+import { BUGS, SAID, EN, STALKS, LIFE, WAKE, REST, TORN, BOMBS, lens as BEFORE, watching, boardAt } from './m4.js';
 import { FULL } from './a2.js';
 
 export const CALL = [0, 1, 2, 3].map((n) => B(128 + n)),
@@ -359,7 +359,7 @@ async function build(S) {
     seeds = await pips(S, { n: 64, file: 'assets/desk/things.png', names: THINGS }),
     box = prompt(S, { w: 890, h: 204 }),
     grip = await grasp(S, { order: 50, file: 'assets/type/tweezers.png', of: 2 }),
-    TEXT = [order(S, SAID[2]), order(S, ['> '])];
+    TEXT = [order(S, EN[2], SAID[2]), order(S, ['> '])];
   fly.p.fresh = thin.p.fresh = true;
   const wide = 96,
     plain = (o) =>

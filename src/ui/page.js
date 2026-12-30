@@ -7,108 +7,134 @@ import { smile } from './smile.js';
 import { table } from '../engine/swarm.js';
 import { KING } from '../scenes/cold.js';
 
-export const PLAYER = [150, 160, 768, 432],
+export const PLAYER = [114, 116, 768, 432],
   STEP = PLAYER[2] / 1280,
   DEEP = 6,
   STILL = [PLAYER[0] / (1 - STEP), PLAYER[1] / (1 - STEP)];
 
-export const LONG = 491.7335 - KING,
-  clock = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
-const COL = 942,
+export const LONG = 593.08 - KING,
+  clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+
+const COL = 898,
+  FIRST = 150,
+  NEXT = 83,
+  THUMB = [128, 72],
   DOWN = 620,
   H = 1312,
-  UI = "font-family:'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif",
-  INK = '#18191c',
-  MID = '#61666d',
-  GREY = '#9499a0',
-  BLUE = '#00a1d6';
+  UI = "font-family:'Segoe UI',sans-serif",
+  WEB = 'font-family:Roboto,Arial,sans-serif;',
+  INK = '#0f0f0f',
+  MID = '#606060',
+  GREY = '#f2f2f2',
+  RED = '#ff0033',
+  [X, Y, W, L] = PLAYER,
+  B = Y + L;
 const img = (x, y, w, n, st = '') =>
   `<img src="${FL}${n}.png" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;image-rendering:pixelated;${st}">`;
+const say = (x, y, s, k, c, st = '') => word(x, y, s, k, c, WEB + st),
+  pill = (x, y, w, h, c, inner = '') => at(x, y, w, h, `background:${c};border-radius:${h / 2}px`, inner),
+  ROW = B + 46,
+  BOX = [X, B + 68, W, 46];
 
 const count = (y, mad) =>
-  word(164, y, mad ? '1 朵花正在看你，已装填 ∞ 颗友谊颗粒' : '1 人正在看，已装填 0 条弹幕', 12, MID);
-const time = (y, s) => word(232, y, `${clock(s)} / ${clock(LONG)}`, 11.5, '#ffffff');
-const column = (y, mad) => {
-  const face = mad ? 8 : 0,
-    thumb = (k) =>
-      at(
-        COL,
-        y + 134 + k * 83,
-        128,
-        72,
-        'background:#000;border-radius:5px;overflow:hidden',
-        img(20, mad ? 6 : 9, 88, `Battle/spr_floweyface_end_${face}`) +
-          at(92, 55, 33, 14, 'background:rgba(60,60,60,.75);border-radius:2px', word(3.5, 7, clock(LONG), 9.5, '#fff')),
-      );
-  return (
-    at(COL - 10, y, 320, 580, 'background:#ffffff') +
-    at(
-      COL,
-      y + 6,
-      44,
-      44,
-      'background:#000;border-radius:22px;overflow:hidden',
-      img(1, 9, 42, `Battle/spr_floweyface_end_${face}`),
-    ) +
-    word(COL + 54, y + 18, '小花', 14.5, '#d79a00', 'font-weight:600') +
-    word(COL + 54, y + 38, '你最好的朋友', 11, GREY) +
-    at(COL + 214, y + 14, 84, 27, 'background:#e3e5e7;border-radius:6px', word(16, 13, '已关注 1', 12, GREY)) +
-    at(
-      COL,
-      y + 64,
-      298,
-      34,
-      'background:#f1f2f3;border-radius:6px',
-      word(14, 17, '弹幕列表', 13, INK) + line(272, 9, '<path d="M4 6l4 4 4-4"/>', 16, MID, 1.6),
-    ) +
-    word(COL, y + 117, '接下来播放', 13.5, INK, 'font-weight:600') +
-    word(COL + 206, y + 117, '自动连播', 11.5, GREY) +
-    at(
-      COL + 262,
-      y + 109,
-      32,
-      16,
-      `background:${BLUE};border-radius:8px`,
-      at(18, 2, 12, 12, 'background:#fff;border-radius:6px'),
-    ) +
-    [0, 1, 2, 3, 4, 5]
-      .map(
-        (k) =>
-          thumb(k) +
-          word(COL + 140, y + 145 + k * 83, '【UNDERTALE】', 13, INK) +
-          word(COL + 140, y + 164 + k * 83, '六魂花战', 13, INK) +
-          word(COL + 140, y + 184 + k * 83, '小花', 11, GREY) +
-          word(COL + 140, y + 200 + k * 83, '▷ 1　　▤ 0', 10.5, GREY),
-      )
-      .join('')
+  at(BOX[0] + 8, y + BOX[1] + 2, 460, 22, `background:${GREY}`) +
+  say(
+    X + 12,
+    y + BOX[1] + 13,
+    mad
+      ? '1 flower is watching you &nbsp; ∞ friendliness pellets loaded'
+      : '1 person is watching &nbsp; 0 comments loaded',
+    11.5,
+    INK,
+    'font-weight:700;',
   );
-};
+const time = (y, s) => say(X + 122, y + B - 15, `${clock(s)} / ${clock(LONG)}`, 11.5, '#ffffff');
+const owner = (y, mad) =>
+  at(
+    X,
+    y + ROW - 14,
+    28,
+    28,
+    'background:#000;border-radius:14px;overflow:hidden',
+    img(1, 6, 26, `Battle/spr_floweyface_end_${mad ? 8 : 0}`),
+  );
+const list = (y, mad) =>
+  [0, 1, 2, 3, 4, 5, 6]
+    .map((k) => {
+      const y0 = y + FIRST + k * NEXT;
+      return (
+        at(
+          COL,
+          y0,
+          ...THUMB,
+          'background:#000;border-radius:7px;overflow:hidden',
+          img(20, mad ? 6 : 9, 88, `Battle/spr_floweyface_end_${mad ? 8 : 0}`) +
+            at(
+              93,
+              54,
+              31,
+              14,
+              'background:rgba(0,0,0,.72);border-radius:3px',
+              say(3.5, 7.2, clock(LONG), 9.5, '#fff', 'font-weight:700;'),
+            ),
+        ) +
+        say(COL + 137, y0 + 9, '[UNDERTALE]', 12.5, INK, 'font-weight:700;') +
+        say(COL + 137, y0 + 25, 'Omega Flowey', 12.5, INK, 'font-weight:700;') +
+        say(COL + 137, y0 + 43, 'Flowey', 10.8, MID) +
+        say(COL + 137, y0 + 57, '1 view · 19 minutes ago', 10.8, MID) +
+        line(1168, y0 + 3, '<path d="M8 3v.1M8 8v.1M8 13v.1"/>', 12, INK, 2.4)
+      );
+    })
+    .join('');
+
 const bar = () => {
-  const [X, Y, W, L] = PLAYER,
-    b = Y + L,
-    w = '#ffffff',
+  const w = '#ffffff',
     p = (18.9 - KING) / LONG,
-    i = (x, d, s = 18, k = 1.5) => line(X + x, b - 14 - s / 2, d, s, w, k);
+    i = (x, d, z = 18, k = 1.5) => line(X + x, B - 15 - z / 2, d, z, w, k),
+    w0 = W - 16;
   return (
-    at(X, b - 72, W, 72, 'background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.78))') +
-    at(X + 12, b - 34, W - 24, 3, 'background:rgba(255,255,255,.26);border-radius:2px') +
-    at(X + 12, b - 34, (W - 24) * 0.19, 3, 'background:rgba(255,255,255,.40);border-radius:2px') +
-    at(X + 12, b - 34, (W - 24) * p, 3, `background:${BLUE};border-radius:2px`) +
-    img(X + 12 + (W - 24) * p - 8, b - 41, 17, 'Overworld/spr_flowey_0') +
-    i(16, '<path d="M4 2h3v12H4zM9.500 2h3v12h-3z" fill="#fff" stroke="none"/>') +
-    i(48, '<path d="M3 2l8 6-8 6zM11.500 2h2v12h-2z" fill="#fff" stroke="none"/>', 16) +
-    word(X + W - 282, b - 14, '1080P 高清', 11.5, w) +
-    word(X + W - 204, b - 14, '倍速', 11.5, w) +
-    i(W - 164, '<path d="M2 5.500v5h3l4 3.500V2L5 5.500zM11.500 5a4 4 0 0 1 0 6"/>') +
-    i(W - 132, '<circle cx="8" cy="8" r="2.300"/><path d="M8 1.500l5.600 3.200v6.600L8 14.500l-5.600-3.200V4.700z"/>') +
-    i(W - 100, '<path d="M1.500 3h13v10h-13zM8 8h5v3.500H8z"/>') +
-    i(W - 68, '<path d="M1.500 3.500h13v9h-13zM5 6L3.500 8 5 10M11 6l1.500 2-1.500 2"/>') +
-    i(W - 36, '<path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/>', 18, 1.8)
+    at(X, B - 72, W, 72, 'background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.70))') +
+    at(X + 8, B - 34, w0, 3, 'background:rgba(255,255,255,.28)') +
+    at(X + 8, B - 34, w0 * 0.17, 3, 'background:rgba(255,255,255,.42)') +
+    at(X + 8, B - 34, w0 * p, 3, `background:${RED}`) +
+    at(X + 8 + w0 * p - 5, B - 37.5, 10, 10, `background:${RED};border-radius:5px`) +
+    i(16, '<path d="M3.500 2h3.500v12H3.500zM9.500 2H13v12H9.500z" fill="#fff" stroke="none"/>') +
+    i(50, '<path d="M2.500 2l8.500 6-8.500 6zM11.800 2H14v12h-2.200z" fill="#fff" stroke="none"/>', 16) +
+    i(
+      84,
+      '<path d="M1.500 5.500v5h3L8 13.500v-11L4.500 5.500z" fill="#fff" stroke="none"/><path d="M10 5.300a3.600 3.600 0 0 1 0 5.400M11.800 3a6.500 6.500 0 0 1 0 10"/>',
+    ) +
+    at(
+      X + W - 206,
+      B - 20,
+      27,
+      11,
+      'background:rgba(255,255,255,.35);border-radius:6px',
+      at(
+        13,
+        -2,
+        15,
+        15,
+        'background:#fff;border-radius:8px',
+        '<svg style="position:absolute;left:4.500px;top:3.500px" width="8" height="8" viewBox="0 0 8 8"><path d="M1 0l6 4-6 4z" fill="#0f0f0f"/></svg>',
+      ),
+    ) +
+    i(
+      W - 164,
+      '<rect x="1" y="2.500" width="14" height="11" rx="1.500" fill="#fff" stroke="none"/><path d="M7 6.800C5.600 5.900 4 6.500 4 8s1.600 2.100 3 1.200M12.200 6.800c-1.400-.9-3-.3-3 1.200s1.600 2.100 3 1.200" stroke="#222" stroke-width="1.300"/>',
+    ) +
+    at(X + W - 164, B - 5.5, 18, 2, `background:${RED}`) +
+    i(
+      W - 132,
+      '<circle cx="8" cy="8" r="4.300" stroke-width="2.600"/><path d="M8 .8v2.400M8 12.800v2.400M.8 8h2.400M12.800 8h2.400M2.900 2.900l1.700 1.700M11.400 11.400l1.700 1.700M13.100 2.900l-1.700 1.700M4.600 11.400l-1.700 1.700" stroke-width="2"/>',
+    ) +
+    i(W - 100, '<path d="M1.500 3h13v10h-13z"/><path d="M8 8h5v3.500H8z" fill="#fff" stroke="none"/>') +
+    i(W - 68, '<path d="M1.500 4h13v8h-13z" stroke-width="2"/>') +
+    i(W - 36, '<path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" stroke-width="2"/>')
   );
 };
 function sheet(steam, win) {
-  const [X, Y, W, L] = PLAYER,
-    white = (x, y, w, h) => at(x, y, w, h, 'background:#ffffff'),
+  const white = (x, y, w, h) => at(x, y, w, h, 'background:#ffffff'),
     tab = (x, w, s, on) =>
       at(
         x,
@@ -122,17 +148,57 @@ function sheet(steam, win) {
           word(32, 13, s, 11, on ? '#1b1b1b' : '#4a515b') +
           line(w - 21, 8, '<path d="M4 4l8 8M12 4l-8 8"/>', 11, '#5c646e', 1.6),
       );
-  const icon = (x, d, s, on) => line(x, 645, d, 24, on ? BLUE : MID, 1.2) + word(x + 33, 657, s, 13, on ? BLUE : MID);
+  const me = (x, y, d) =>
+    at(
+      x,
+      y,
+      d,
+      d,
+      `background:#0b0d10;border-radius:${d / 2}px;overflow:hidden`,
+      PORTRAIT.replace(
+        'width="32" height="32"',
+        `width="${Math.round(d * 0.78)}" height="${Math.round(d * 0.78)}" style="position:absolute;left:${(d * 0.11).toFixed(1)}px;top:${(d * 0.15).toFixed(1)}px"`,
+      ),
+    );
+
+  const does = (x, w, d, s, on) =>
+      pill(x, ROW - 13, w, 26, GREY, line(10, 5, d, 16, INK, 1.3) + say(32, 13.4, s, 12, INK, 'font-weight:700;')),
+    up =
+      '<path d="M1.500 7H4v7H1.500zM5 7l2.800-5.300c1.500 0 1.900 1.300 1.400 4.100H13c1.100 0 1.400.9 1.200 1.700l-1.300 5c-.2.900-.9 1.500-1.800 1.500H5z"',
+    down =
+      '<path d="M14.500 9H12V2h2.500zM11 9l-2.800 5.300c-1.500 0-1.900-1.300-1.400-4.100H3c-1.100 0-1.400-.9-1.200-1.700l1.300-5C3.300 2.600 4 2 4.900 2H11z"/>';
   return `<div style="position:relative;width:1280px;height:${H}px;${UI};overflow:hidden">
-${at(0, 0, 1280, 32, 'background:#d3dbe6')}${tab(8, 240, '【UNDERTALE】六魂花战', 1)}${tab(249, 238, '怎样让所有人都活下来 - 搜索')}${tab(488, 238, '存档被删了还能找回来吗 - 搜索')}${line(738, 13, '<path d="M8 2v12M2 8h12"/>', 12, '#4a515b', 1.6)}${line(1164, 10, '<path d="M3 8h10"/>', 13, '#2b2f36', 1.2)}${line(1207, 10, '<path d="M3 3h10v10H3z"/>', 13, '#2b2f36', 1.2)}${line(1250, 10, '<path d="M3 3l10 10M13 3L3 13"/>', 13, '#2b2f36', 1.2)}
-${at(0, 32, 1280, 33, 'background:#f8fafc')}${line(14, 41, '<path d="M9 3L4 8l5 5M4 8h10"/>', 15, '#3d434b', 1.5)}${line(46, 41, '<path d="M7 3l5 5-5 5M12 8H2"/>', 15, '#b4bac2', 1.5)}${line(78, 41, '<path d="M13 8a5 5 0 1 1-1.500-3.600M13 2v3h-3"/>', 15, '#3d434b', 1.5)}${at(108, 37, 1032, 23, 'background:#ffffff;border:1px solid #d5dae1;border-radius:12px;box-sizing:border-box')}${line(119, 42, '<path d="M4 7h8v6H4zM5.500 7V5a2.500 2.500 0 0 1 5 0v2"/>', 12, MID, 1.4)}${word(139, 48.5, 'my.world/watch/best-friend', 11.5, '#24272c')}${line(1112, 41, '<path d="M8 2l1.800 3.900 4.200.5-3.100 2.900.8 4.200L8 11.400l-3.700 2.100.8-4.200L2 6.400l4.200-.5z"/>', 14, MID, 1.2)}${at(1160, 38, 21, 21, 'background:#0b0d10;border-radius:11px;overflow:hidden', PORTRAIT.replace('width="32" height="32"', 'width="17" height="17" style="position:absolute;left:2px;top:3px"'))}${line(1245, 41, '<path d="M3 8h.1M8 8h.1M13 8h.1"/>', 15, '#3d434b', 2.4)}
-${white(0, 65, 1280, Y - 65)}${white(0, Y, X, L)}${white(X + W, Y, 1280 - X - W, L)}${white(0, Y + L, 1280, 720 - Y - L)}${at(0, 65, 1280, 40, 'background:#ffffff;box-shadow:0 1px 3px rgba(0,0,0,.14)')}${at(24, 74, 23, 21, `background:${BLUE};border-radius:6px`, '<svg style="position:absolute;left:8px;top:5px" width="10" height="11" viewBox="0 0 10 11"><path d="M0 0l10 5.500L0 11z" fill="#fff"/></svg>')}${['首页', '番剧', '直播', '游戏', '会员'].map((s, i) => word(62 + i * 46, 85, s, 13, INK)).join('')}${at(430, 71, 390, 28, 'background:#f1f2f3;border-radius:8px', word(14, 14, 'your best friend', 12, GREY) + line(362, 6, '<circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500L14 14"/>', 16, MID, 1.6))}${at(884, 72, 27, 27, 'background:#0b0d10;border-radius:14px;overflow:hidden', PORTRAIT.replace('width="32" height="32"', 'width="21" height="21" style="position:absolute;left:3px;top:4px"'))}${['消息', '动态', '收藏', '历史'].map((s, i) => word(934 + i * 46, 85, s, 12.5, INK)).join('')}${at(1150, 71, 90, 28, `background:${BLUE};border-radius:8px`, word(31, 14, '投稿', 13, '#ffffff'))}
-${word(X, 126, '【UNDERTALE】六魂花战', 19, INK, 'font-weight:600')}${word(X + 2, 147, '▷ 1　　▤ 0　　2026-12-24 00:00:00　　⊘ 未经小花授权，禁止读档', 11, GREY)}
-${bar()}${time(Y + L - 14, 18.9 - KING)}
-${at(X, Y + L, W, 39, 'background:#ffffff;box-shadow:0 2px 5px rgba(0,0,0,.13)')}${count(Y + L + 20)}${at(X + 330, Y + L + 6, 424, 27, 'background:#f1f2f3;border-radius:7px', word(14, 13, '发射一颗友谊颗粒吧', 11.5, GREY) + at(364, 0, 60, 27, `background:${BLUE};border-radius:0 7px 7px 0`, word(17, 13, '发送', 12.5, '#ffffff')))}
-${icon(X + 4, '<path d="M2 7h2.500v6.500H2zM5.500 7l2.600-5c1.500 0 1.800 1.200 1.300 4H13c1 0 1.300.8 1.100 1.600l-1.200 4.700c-.2.800-.8 1.200-1.600 1.200H5.500z"/>', '1', 1)}${icon(X + 110, '<circle cx="8" cy="8" r="6"/><path d="M5 5.500h6M8 5.500v6M5.500 8.500h5"/>', '0')}${icon(X + 216, '<path d="M8 2l1.800 3.900 4.200.5-3.100 2.900.8 4.200L8 11.400l-3.700 2.100.8-4.200L2 6.400l4.200-.5z"/>', '1', 1)}${icon(X + 322, '<path d="M9 3l5 4.500L9 12V9.500C5.500 9.500 3.500 11 2 13.500 2.300 9 5 6 9 5.700z"/>', '0')}
-${column(108, 0)}<div style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(.6666667);transform-origin:0 0">${taskbar(steam, win, '0:19', true)}</div>
-${column(108 + DOWN, 1)}${at(150, Y + L + DOWN, 330, 39, 'background:#ffffff', '')}${count(Y + L + 20 + DOWN, 1)}${at(0, DOWN, 1280, 720, '', bar() + time(Y + L - 14, 20 - KING))}</div>`;
+${at(0, 0, 1280, 32, 'background:#d3dbe6')}${tab(8, 240, '[UNDERTALE] Omega Flowey', 1)}${tab(249, 238, 'how to save everyone - Search')}${tab(488, 238, 'recover a deleted save - Search')}${line(738, 13, '<path d="M8 2v12M2 8h12"/>', 12, '#4a515b', 1.6)}${line(1164, 10, '<path d="M3 8h10"/>', 13, '#2b2f36', 1.2)}${line(1207, 10, '<path d="M3 3h10v10H3z"/>', 13, '#2b2f36', 1.2)}${line(1250, 10, '<path d="M3 3l10 10M13 3L3 13"/>', 13, '#2b2f36', 1.2)}
+${at(0, 32, 1280, 33, 'background:#f8fafc')}${line(14, 41, '<path d="M9 3L4 8l5 5M4 8h10"/>', 15, '#3d434b', 1.5)}${line(46, 41, '<path d="M7 3l5 5-5 5M12 8H2"/>', 15, '#b4bac2', 1.5)}${line(78, 41, '<path d="M13 8a5 5 0 1 1-1.500-3.600M13 2v3h-3"/>', 15, '#3d434b', 1.5)}${at(108, 37, 1032, 23, 'background:#ffffff;border:1px solid #d5dae1;border-radius:12px;box-sizing:border-box')}${line(119, 42, '<path d="M4 7h8v6H4zM5.500 7V5a2.500 2.500 0 0 1 5 0v2"/>', 12, MID, 1.4)}${word(139, 48.5, 'my.world/watch?v=best-friend', 11.5, '#24272c')}${line(1112, 41, '<path d="M8 2l1.800 3.900 4.200.5-3.100 2.900.8 4.200L8 11.400l-3.700 2.100.8-4.200L2 6.400l4.200-.5z"/>', 14, MID, 1.2)}${me(1160, 38, 21)}${line(1245, 41, '<path d="M3 8h.1M8 8h.1M13 8h.1"/>', 15, '#3d434b', 2.4)}
+${white(0, 65, 1280, Y - 65)}${white(0, Y, X, L)}${white(X + W, Y, 1280 - X - W, L)}${white(0, B, 1280, 720 - B)}
+${line(19, 76, '<path d="M1.500 3.500h13M1.500 8h13M1.500 12.500h13"/>', 17, INK, 1.4)}${at(52, 75, 28, 20, `background:${RED};border-radius:6px`, '<svg style="position:absolute;left:10px;top:5px" width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 5L0 10z" fill="#fff"/></svg>')}
+${at(396, 71, 368, 28, 'background:#fff;border:1px solid #cccccc;border-radius:14px 0 0 14px;box-sizing:border-box', say(16, 13.4, 'your best friend', 12.5, INK))}${at(763, 71, 46, 28, 'background:#f8f8f8;border:1px solid #cccccc;border-radius:0 14px 14px 0;box-sizing:border-box', line(14, 5, '<circle cx="7" cy="7" r="4.800"/><path d="M10.600 10.600L14.500 14.500"/>', 17, INK, 1.3))}${pill(820, 71, 28, 28, GREY, line(6, 6, '<path d="M6 3.500a2 2 0 0 1 4 0v4a2 2 0 0 1-4 0z" fill="#0f0f0f"/><path d="M3.500 7.500a4.500 4.500 0 0 0 9 0M8 12v2.500"/>', 16, INK, 1.3))}
+${pill(1056, 71, 82, 28, GREY, line(9, 6, '<path d="M8 2v12M2 8h12"/>', 16, INK, 1.3) + say(31, 14.4, 'Create', 12.5, INK, 'font-weight:700;'))}${line(1157, 76, '<path d="M3.500 11.500V7a4.500 4.500 0 0 1 9 0v4.500l1 1h-11zM6.500 14h3"/>', 18, INK, 1.2)}${at(1167, 72, 13, 13, `background:${RED};border-radius:7px;border:1.500px solid #fff`, say(3.6, 6.8, '6', 9, '#fff', 'font-weight:700;'))}${me(1206, 71, 27)}
+${bar()}${time(0, 18.9 - KING)}
+${say(X, B + 17, '[UNDERTALE] Omega Flowey', 17, INK, 'font-weight:700;')}
+${owner(0)}${say(X + 37, ROW - 6, 'Flowey', 13, INK, 'font-weight:700;')}${line(X + 82, ROW - 12, '<circle cx="8" cy="8" r="7" fill="#606060" stroke="none"/><path d="M4.800 8.200l2.200 2.200 4.200-4.500" stroke="#fff"/>', 11, MID, 1.7)}${say(X + 37, ROW + 8, 'your best friend · 1 subscriber', 10.5, MID)}${pill(X + 202, ROW - 13, 112, 26, GREY, line(10, 5, '<path d="M3.500 11.500V7a4.500 4.500 0 0 1 9 0v4.500l1 1h-11zM6.500 14h3"/>', 15, INK, 1.3) + say(31, 13.4, 'Subscribed', 12, INK, 'font-weight:700;'))}
+${pill(X + 446, ROW - 13, 100, 26, GREY, line(12, 5, up + ' fill="#0f0f0f"/>', 16, INK, 1.2) + say(35, 13.4, '1', 12, INK, 'font-weight:700;') + at(54, 5, 1, 16, 'background:#cfcfcf') + line(68, 5, down, 16, INK, 1.2))}${does(X + 554, 78, '<path d="M9 2.500l5.500 5L9 12.500V9.500C5.500 9.500 3.500 11 1.500 13.500 2 9 4.500 6 9 5.700z"/>', 'Share')}${does(X + 640, 98, '<path d="M8 2v8.500M4.500 7.500L8 11l3.500-3.500M2.500 13.500h11"/>', 'Download')}${pill(X + 742, ROW - 13, 26, 26, GREY, line(6, 6, '<path d="M3 8h.1M8 8h.1M13 8h.1"/>', 14, INK, 2.4))}
+${at(...BOX, `background:${GREY};border-radius:8px`)}${count(0)}${say(X + 12, BOX[1] + 31, 'Do not reload without permission from Flowey. &nbsp; <b>...more</b>', 11.5, INK)}
+${me(X, B + 120, 19)}${say(X + 29, B + 129, 'Add a friendliness pellet...', 11.5, MID)}${at(X + 29, B + 138, W - 29, 1, 'background:#d0d0d0')}
+${[
+  ['All', 0, 32, 1],
+  ['From Flowey', 40, 86],
+  ['Related', 134, 62],
+  ['For you', 204, 62],
+]
+  .map(([t, x, w, on]) =>
+    at(
+      COL + x,
+      Y,
+      w,
+      23,
+      `background:${on ? INK : GREY};border-radius:6px`,
+      say(w / 2, 11.8, t, 11.3, on ? '#fff' : INK, 'transform:translateX(-50%);'),
+    ),
+  )
+  .join('')}${list(0)}
+<div style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(.6666667);transform-origin:0 0">${taskbar(steam, win, '0:19', true)}</div>
+${white(COL - 4, FIRST + DOWN - 4, 386, 550)}${list(DOWN, 1)}${white(X - 2, ROW + DOWN - 16, 32, 32)}${owner(DOWN, 1)}${count(DOWN, 1)}${at(0, DOWN, 1280, 692, '', bar() + time(0, 20 - KING))}</div>`;
 }
 
 const E = 9.4,
@@ -166,8 +232,8 @@ vec4 draw(vec2 q){
   int n = int(floor(uV2.z)); float more = uV2.z - float(n); for(int i = 0; i < ${DEEP + 2}; i++){
     if(i == n && more > 0.){ float z = pow(${STEP}, 1. - more); p = vec2(${STILL.map((v) => v.toFixed(1)).join(', ')})*(1. - z) + p*z; dx *= z; dy *= z; }
     if(i == n + (more > 0. ? 1 : 0)){ col += A*pow(max(textureGrad(uTex, vec2(p.x/1280., 1. - p.y/720.), vec2(dx.x/1280., -dx.y/720.), vec2(dy.x/1280., -dy.y/720.)).rgb, 0.), vec3(.4545)); break; }
-    if(i == 0) p = clamp(p, vec2(.5), vec2(1279.5, 719.5)); vec2 s = p; if((p.x > ${COL - 10}. && p.y > 112. && p.y < min(uV1.y, 688.)) || (uV1.y > 688. && p.x > 152. && p.x < 478. && p.y > 593. && p.y < 630.) || (uV1.z > .5 && p.x > 228. && p.x < 322. && p.y > 566. && p.y < 591.)) s.y += ${DOWN}.;
-    bool in_ = p.x > PL.x && p.y > PL.y && p.x < PL.x + PL.z && p.y < PL.y + PL.w; vec4 t = i == 0 && p.y > uV2.w && p.y < 688. && p.x > ${COL}. && p.x < ${COL + 128}. && mod(p.y - 242., 83.) < 72. ? vec4(.925, .932, .94, 1.) : textureGrad(uPa, clamp(s, vec2(.5), vec2(1279.5, ${H}. - .5))/vec2(1280., ${H}.), dx/vec2(1280., ${H}.), dy/vec2(1280., ${H}.)); if(!in_) t = vec4(t.rgb + 1. - t.a, 1.); col += A*t.rgb*${PAPER}; A *= 1. - t.a; if(!in_ || A < .004) break;
+    if(i == 0) p = clamp(p, vec2(.5), vec2(1279.5, 719.5)); vec2 s = p; if((p.x > ${COL - 4}. && p.y > ${FIRST - 4}. && p.y < min(uV1.y, 688.)) || (uV1.y > .5 && p.x > ${X - 1}. && p.x < ${X + 29}. && abs(p.y - ${ROW}.) < 15.) || (uV1.y > 688. && p.x > ${X + 8}. && p.x < ${X + 468}. && p.y > ${BOX[1] + 2}. && p.y < ${BOX[1] + 24}.) || (uV1.z > .5 && p.x > ${X + 118}. && p.x < ${X + 220}. && p.y > ${B - 26}. && p.y < ${B - 4}.)) s.y += ${DOWN}.;
+    bool in_ = p.x > PL.x && p.y > PL.y && p.x < PL.x + PL.z && p.y < PL.y + PL.w; vec4 t = i == 0 && p.y > uV2.w && p.y < 688. && p.x > ${COL}. && p.x < ${COL + THUMB[0]}. && mod(p.y - ${FIRST}., ${NEXT}.) < ${THUMB[1]}. ? vec4(.90, .90, .90, 1.) : textureGrad(uPa, clamp(s, vec2(.5), vec2(1279.5, ${H}. - .5))/vec2(1280., ${H}.), dx/vec2(1280., ${H}.), dy/vec2(1280., ${H}.)); if(!in_) t = vec4(t.rgb + 1. - t.a, 1.); col += A*t.rgb*${PAPER}; A *= 1. - t.a; if(!in_ || A < .004) break;
     p = (p - PL.xy)/${STEP}; dx /= ${STEP}; dy /= ${STEP};
   }
   return vec4(mix(col*shade, edge, e*.8), 1.);
@@ -227,8 +293,13 @@ export async function page(S, was, { order = 40 } = {}) {
     }) {
       paper.vis = film.vis = true;
       film.v0 = [...see, c];
-      film.v1 = [since === null ? -1 : since, mad > 7 ? 999 : mad ? 108 + 130 + 83 * (mad - 1) : 0, tick ? 1 : 0, thin];
-      film.v2 = [crack, shift, deep, load > 5 ? 999 : 242 + 83 * Math.max(0, load)];
+      film.v1 = [
+        since === null ? -1 : since,
+        mad > 7 ? 999 : mad ? FIRST - 4 + NEXT * (mad - 1) : 0,
+        tick ? 1 : 0,
+        thin,
+      ];
+      film.v2 = [crack, shift, deep, load > 5 ? 999 : FIRST + NEXT * Math.max(0, load)];
       film.v3 = hand ? [hand.x, hand.y, hand.s, hand.form ?? 1] : [0, 0, 0, 0];
       film.v4 = hand ? [hand.sx || 0, hand.sy || 0, hand.heat || 0, hand.pull ?? 3] : [0, 0, 0, 0];
     },

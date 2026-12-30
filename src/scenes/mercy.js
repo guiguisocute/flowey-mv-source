@@ -77,8 +77,7 @@ const WHITE = [1, 0.96, 0.88],
   };
 const GROW = 'vec4 draw(vec2 q){ return vec4(uV0.rgb, 1.); }',
   LEFT = DRAWN + 28,
-  TALL = 16 * KT,
-  PITCH = 17 * KT;
+  PITCH = 8 * KT;
 
 async function build(S) {
   const [he, Q, sheet] = await Promise.all([
@@ -94,12 +93,12 @@ async function build(S) {
         p: sprite(S, sheet, { rect: [330 * col, 42 * on, ...CELL], k: KB, order: 31, vis: false, px: 0, py: 0 }),
       })),
     two = [button(0, FIGHT), button(1, SPARE)],
-    says = LINES.map((q) => text(S, [q.s], { k: KL, order: 34 })),
+    says = LINES.map((q) => text(S, [q.en], { k: KL, order: 34 })),
     letters = [...ANSWER].map((ch) => {
       const l = line(S, ch);
       return sprite(S, l.tex, { k: KT, order: 33, vis: false, px: 0, py: 0 });
     }),
-    bar = S.add({ frag: GROW, w: 3.2, h: 36, order: 33, vis: false, px: 0, py: 0, v0: [1, 1, 1, 0] });
+    bar = S.add({ frag: GROW, w: 3.2, h: 30, order: 33, vis: false, px: 0, py: 0, v0: [1, 1, 1, 0] });
   const dirt = RUSTLES.map((r, i) => {
       const [x, y] = i < 2 ? ANCHORS[i] : [8, 0];
       return burst(S, i < 2 ? 26 : 60, {
@@ -265,7 +264,7 @@ async function build(S) {
       });
 
       says.forEach((q, i) => {
-        const n = shown(LINES[i].times, t),
+        const n = shown(LINES[i].shows, t),
           a = 1 - sstep(t, GONE[i], GONE[i] + (i === 2 ? 0.45 : 0.14));
         if (!n || a <= 0) return;
         const [X, Y] = world(c, 640 - q.w / 2, 116);
@@ -284,18 +283,18 @@ async function build(S) {
       letters.forEach((p, i) => {
         if (i >= n) return;
         const x = LEFT + i * PITCH,
-          q = letter(t, i, x + 8 * KT, FROM[1]);
+          q = letter(t, i, x + 4 * KT, FROM[1]);
         if (q.a <= 0.01) return;
         const s = q.size,
-          hot = Math.exp(-(t - LETTERS[i]) / 0.14) + 1.4 * (q.hot ?? 0),
+          hot = Math.exp(-(t - M.WRITES[i]) / 0.14) + 1.4 * (q.hot ?? 0),
           o = { a: q.a, v1: [...hue(q.hue ?? 0), q.dyed], v2: [0, 0, 0, 0.93 + 0.25 * hot] },
-          X = q.x - 8 * KT * s,
-          Y = q.y - TALL * 0.5 * s;
+          X = q.x - 4 * KT * s,
+          Y = q.y - 9.5 * KT * s;
         p.over = q.off;
         if (q.off) Object.assign(p, { vis: true, x: X, y: Y, s, px: 0, py: 0, ...o });
         else lay(p, c, X, Y, s, o);
       });
-      if (M.blinks(t)) lay(bar, c, LEFT + n * PITCH + 4, FROM[1] - 18, 1);
+      if (M.blinks(t)) lay(bar, c, LEFT + n * PITCH + 4, FROM[1] - 15, 1);
 
       const o = heart(t, head && h && beside(picture(c, ...head), [h.x, h.y]));
       Q.set(o.a > 0 ? [{ at: [o.x, o.y, 0], h: o.h, tile: [0, 0], clock: t, a: o.a }] : [], c);

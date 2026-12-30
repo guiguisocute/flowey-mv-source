@@ -1467,20 +1467,22 @@ async function build(S) {
         S,
         [
           ['> import ', WHITE],
-          ['蛛丝束缚', VIOLET],
+          ['Web Trap', VIOLET],
           [' // from Muffet', [0.6, 0.6, 0.64]],
         ],
         K2,
         37,
+        [9, 4, 15],
       ),
       written(
         S,
         [
           ['> ', WHITE],
-          ['给它捆结实了！', WHITE],
+          ['TIE HIM UP TIGHT!', WHITE],
         ],
         K2,
         37,
+        [2, 7],
       ),
     ];
   box.p.fresh = fly.p.fresh = web.p.fresh = true;

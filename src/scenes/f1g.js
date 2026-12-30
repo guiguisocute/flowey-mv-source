@@ -209,7 +209,7 @@ async function build(S) {
       S,
       cracks.map((q) => q.p),
     ),
-    refused = text(S, ['档案 3 读取失败'], { x: 44, y: 540, k: 2.75, over: true, order: 62 });
+    refused = text(S, ['FILE 3 LOAD FAILED'], { x: 44, y: 540, k: 2.75, over: true, order: 62 });
   const fore = vox(S, { n: 60, order: 46, fresh: true }),
     room = vox(S, { n: 40, order: 20.7 }),
     near = cones(S, { n: 16, order: 35.4 }),
@@ -225,22 +225,24 @@ async function build(S) {
       S,
       [
         ['> import ', WHITE],
-        ['浮游炮 & 臂炮', YELLOW],
+        ['Funnels & Cannon', YELLOW],
         [' // from Mettaton', [0.6, 0.6, 0.64]],
       ],
       K2,
       37,
+      [9, 8, 17],
     ),
     written(
       S,
       [
         ['> ', WHITE],
-        ['灯光！', YELLOW],
-        ['镜头！', YELLOW],
-        ['开火！', YELLOW],
+        ['LIGHTS! ', YELLOW],
+        ['CAMERA! ', YELLOW],
+        ['FIRE!', YELLOW],
       ],
       K2,
       37,
+      [2, 3, 3, 3],
     ),
   ];
   const l0 = lens(FROM + 6),

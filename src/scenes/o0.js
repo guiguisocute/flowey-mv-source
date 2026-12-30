@@ -1,14 +1,17 @@
 import { E, lerp, sstep, norm, on, hash, spring, springs, kick, nudge, glide, rig } from '../engine/anim.js';
 import { G, GY, DOT, seen, hall, trident, king, ring, burst } from '../ui/hall.js';
-import { sprite, text, bubble, frame, typing, shown, HALL, FL } from '../ui/pix.js';
+import { sprite, text, bubble, frame, typing, shown, spread, HALL, FL } from '../ui/pix.js';
 import { KING, FLOWER, BAR, FLOOR } from './cold.js';
 
 const at0 = (u) => KING + u,
   at = (u) => at0(u + 0.3);
 export const SAY = [
-  { s: ['就像……'], t: at0(0.6), step: 0.2, dots: 0.26, end: at0(2.1) },
-  { s: ['一个真正的', '家庭……'], t: at0(2.25), step: 0.17, dots: 0.26, end: at0(4.65) },
-].map((x) => ({ ...x, times: typing(x.s.join(''), x.t, x.step, x.dots) }));
+  { s: ['就像……'], en: ['We could be', 'like...'], t: at0(0.6), step: 0.2, dots: 0.26, end: at0(2.1) },
+  { s: ['一个真正的', '家庭……'], en: ['Like a', 'family...'], t: at0(2.25), step: 0.17, dots: 0.26, end: at0(4.65) },
+].map((x) => {
+  const times = typing(x.s.join(''), x.t, x.step, x.dots);
+  return { ...x, times, shows: spread(x.en, x.s, times) };
+});
 export const UP = at(4.4),
   S1 = at(6.05),
   S2 = at(6.75),
@@ -139,14 +142,14 @@ async function build(S) {
 
   const TK = 2.667,
     says = SAY.map((q, i) => {
-      const w = [90, 106][i],
-        h = [31, 50][i],
+      const w = [110, 94][i],
+        h = 50,
         x = 792,
         y = GY(82) - 15 * TK;
       return {
         ...q,
         b: bubble(S, w, h, { k: TK, order: 16, beak: 15, x, y, vis: false }),
-        w: text(S, q.s, { k: TK, x: x + 16 * TK, y: y + 7 * TK, lead: 18, color: [0, 0, 0], order: 17 }),
+        w: text(S, q.en, { k: TK, x: x + 16 * TK, y: y + 7 * TK, lead: 18, color: [0, 0, 0], order: 17 }),
       };
     });
 
@@ -233,7 +236,7 @@ async function build(S) {
         if (t < q.t - 0.06 || go >= 1) continue;
         const by = q.b.h * (15 / 50);
         Object.assign(q.b, { vis: true, px: 0, py: by, s: k * (1 - 0.5 * go), a: 1 - go });
-        if (go <= 0) q.w.show(shown(q.times, t));
+        if (go <= 0) q.w.show(shown(q.shows, t));
       }
 
       R.vis = t >= UP && t < HIT;

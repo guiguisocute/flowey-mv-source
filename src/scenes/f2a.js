@@ -64,9 +64,8 @@ export const DRAWN = [
 export const heart = stays(
     [
       [62.9, [548, 590]],
-      [67.0, [724, 566]],
-      [74.4, HOME],
-      [79.4, [492, 618]],
+      [67.1, [724, 566]],
+      [80.7, [492, 618]],
       [119.4, HOME],
     ],
     when,
@@ -77,8 +76,8 @@ export const heart = stays(
 export const lens = (s) => MTT.view(s);
 
 export const PULSES = [
-    [62.2, 66, 1.7],
-    [66.4, 70, 1.7],
+    [61.2, 66, 1.7],
+    [65.4, 70, 1.7],
   ],
   WIDE = 44,
   aimedAt = (q) => heart(q[0] + 0.1),
@@ -150,7 +149,6 @@ export const OFF = {
   arm2: [52.95, [172, 180], -80, -40, 320, -2.4, 0.6],
   arm4: [53.3, [196, 172], -20, -90, 90, 1.3, 0.6],
   jawL: [54.4, [303, 300], -260, -170, 340, -5, 1.1],
-  chin: [55, [322, 366], -60, 30, 220, 3, 0.5],
   arm1: [57.7, [491, 185], 180, -60, 190, 1.5, 0.6],
   arm3: [58.05, [469, 180], 90, -40, 330, 2.4, 0.6],
   arm5: [58.4, [445, 172], 20, -90, 90, -1.3, 0.6],
@@ -553,7 +551,6 @@ const things = (P, H) => {
     if (n === 'socket' || p.of === 'ring') put('ring' + m, 'P', p);
     else if (n === 'fist') put('arm' + f++, 'P', p);
     else if (n === 'gum' || n === 'jaw') put('jaw' + m, 'P', p);
-    else if (n === 'lid3') put('chin', 'P', p);
     else if (n === 'pit' || n === 'holder') put('pit' + m, 'P', p);
     else if (n !== 'tv' && n !== 'screen') put('flesh', 'P', p);
   }
@@ -763,7 +760,36 @@ async function build(S) {
       souls(S, { n: 4, order: 50 }),
       friends(S, { n: 760, order: 46.6 }),
       friends(S, { n: 4, order: 35.5 }),
-      ray(S, { says: '> 防御 = 99999999 核弹 逃跑 档案 3 已读取 你个蠢货', dot: 3, order: 27 }),
+      ray(S, {
+        says: [
+          '> ',
+          'DE',
+          'FE',
+          'NS',
+          'E ',
+          '= ',
+          '99',
+          'NU',
+          'KE',
+          'S ',
+          'FL',
+          'EE',
+          'FI',
+          'LE',
+          ' 3',
+          ' L',
+          'OA',
+          'D ',
+          'YO',
+          'U ',
+          'ID',
+          'IO',
+          'T.',
+        ],
+        bits: 'DEFENSE9NUKESFLEEFILE3LOADEDYOUIDIOT',
+        dot: 3,
+        order: 27,
+      }),
     ]),
     [glass, shell, set, green] = await Promise.all([
       splinters(S),
@@ -804,22 +830,24 @@ async function build(S) {
       S,
       [
         ['> import ', WHITE],
-        ['浮游炮 & 臂炮', YELLOW],
+        ['Funnels & Cannon', YELLOW],
         [' // from Mettaton', [0.6, 0.6, 0.64]],
       ],
       K2,
       37,
+      [9, 8, 17],
     ),
     written(
       S,
       [
         ['> ', WHITE],
-        ['灯光！', YELLOW],
-        ['镜头！', YELLOW],
-        ['开火！', YELLOW],
+        ['LIGHTS! ', YELLOW],
+        ['CAMERA! ', YELLOW],
+        ['FIRE!', YELLOW],
       ],
       K2,
       37,
+      [2, 3, 3, 3],
     ),
   ];
   return {
@@ -1187,7 +1215,7 @@ async function build(S) {
           P = [];
         for (const [n, [z, [x, y], , , , , k]] of OFFS) {
           const v = (s - z) * SIX;
-          if (v < 0 || v > 1.9 || n === 'chin') continue;
+          if (v < 0 || v > 1.9) continue;
           P.push(
             ...plume(t, (at, h) => [2 * x + 70 * (h(6) - 0.5), 2 * y - 120 + 40 * (h(7) - 0.5), 30], {
               from: when(z),

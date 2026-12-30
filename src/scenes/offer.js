@@ -10,7 +10,7 @@ export const MERCIES = [500.2, 504.6, 508.4, 509.35, 510.3, 511.25],
   CLEARS = 516.3;
 
 export const WIDE = [345, 62],
-  BOX = [294, 33],
+  BOX = [356, 33],
   FLOOR = 673.5,
   HIGH = 28,
   CELL = [110, 42],
@@ -22,7 +22,7 @@ export const FIGHT = MIDDLE - WIDE[0] + IN + HALF[0],
   SPARE = MIDDLE + WIDE[0] - IN - HALF[0],
   EDGE = FIGHT + HALF[0] + 6,
   SLOT = SPARE - HALF[0] + 20.4,
-  DRAWN = 386;
+  DRAWN = 324;
 const FLAT = [516.9, 518.1];
 export function box(t) {
   const k = E.soft(norm(t, ...FLAT)),
@@ -43,7 +43,7 @@ export const SPEED = 210,
   GOES = [
     [495.6, EDGE],
     [497.9, SLOT],
-    [516.9, DRAWN],
+    [516.6, DRAWN],
   ];
 export const walk = (t) => {
   let x = MIDDLE;

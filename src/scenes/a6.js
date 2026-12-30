@@ -20,6 +20,8 @@ import {
   seedsAt,
   spot,
   pt,
+  steps,
+  PACE,
   START as M6,
 } from './m6.js';
 
@@ -89,28 +91,19 @@ export const per = (c, z) => F / (F / c.zoom - z),
     return [640 + (p[0] - c.x) * k, 360 + (p[1] - c.y) * k];
   };
 
-const PACE = 36,
-  WAY = [
-    BEFORE((START - M6) / SIX),
-    [660, 616],
-    [748, 407],
-    [763, 391],
-    [690, 196],
-    [470, 300],
-    [380, 430],
-    [470, 560],
-    [690, 548],
-    [810, 470],
-    [700, 316],
-    [640, 360],
-  ];
-export const RUN = (() => {
-  let q = 0;
-  return WAY.map((p, i) => {
-    if (i) q += Math.hypot(p[0] - WAY[i - 1][0], p[1] - WAY[i - 1][1]) / PACE;
-    return [q, ...p];
-  });
-})();
+const CUT_AT = [748, 407],
+  BEGIN = BEFORE((START - M6) / SIX);
+export const RUN = steps(
+  [0, ...BEGIN],
+  [
+    [CUT - Math.hypot(CUT_AT[0] - BEGIN[0], CUT_AT[1] - BEGIN[1]) / PACE, ...CUT_AT],
+    [null, 747, 395],
+    [10.4, 640, 205],
+    [HAND + 0.3, 452, 430],
+    [COCKED + 1, 600, 540],
+    [37.3, 640, 360],
+  ],
+);
 const straight = (q) => {
   const i = Math.min(
       RUN.length - 2,
@@ -148,7 +141,7 @@ const ROOT = [BLOOM_AT[0] + 6, BLOOM_AT[1] - 8],
   HOME = SOULS[YEL].slice(1),
   A0 = Math.atan2(HOME[1] - ROOT[1], HOME[0] - ROOT[0]),
   R0 = Math.hypot(HOME[0] - ROOT[0], HOME[1] - ROOT[1]),
-  A1 = Math.atan2(WAY[2][1] - ROOT[1], WAY[2][0] - ROOT[0]);
+  A1 = Math.atan2(CUT_AT[1] - ROOT[1], CUT_AT[0] - ROOT[0]);
 
 export const PULLS = [
   [0, 0],
@@ -580,7 +573,7 @@ async function build(S) {
                 sag = lerp(34, 1.5, sstep(q, 0, 1.6));
               } else {
                 const u = E.out(norm(q, CUT, CUT + 2.6));
-                end = [lerp(WAY[2][0], ROOT[0] + 34, u), lerp(WAY[2][1], ROOT[1] + 74, u)];
+                end = [lerp(CUT_AT[0], ROOT[0] + 34, u), lerp(CUT_AT[1], ROOT[1] + 74, u)];
                 sag = 10 * Math.sin(q * 6) * (1 - u);
                 gone = q > CUT + 3.2;
               }
@@ -643,7 +636,7 @@ async function build(S) {
       if (q >= CUT && q < CUT + 1.7) {
         const u = (q - CUT) / 1.7,
           r = 34 * E.out(u),
-          M = WAY[2];
+          M = CUT_AT;
         for (let j = 0; j < 7; j++) {
           const a = 0.4 + (j * 6.283) / 7 + 0.5 * hash(j),
             l = 0.55 + 0.75 * hash(j + 9),

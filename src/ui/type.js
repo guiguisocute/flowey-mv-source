@@ -7,10 +7,10 @@ const RAD = Math.PI / 180,
 
 export const LINE = 120;
 
-export const WIDE = 84,
-  HIGH = 112,
-  STEP = 98,
-  DOT = [WIDE / 12, HIGH / 12];
+export const WIDE = 56,
+  HIGH = 96,
+  STEP = WIDE,
+  DOT = [WIDE / 8, HIGH / 9];
 
 export const from = (along, up) => {
   const a = along * RAD,
@@ -42,9 +42,9 @@ export const dots = (ch) => {
   const k = TYPE.at.indexOf(ch),
     L = [];
   if (k < 0) throw new Error('type: no letter ' + ch);
-  for (let r = 0; r < 12; r++) {
-    const row = parseInt(TYPE.dots.slice(36 * k + 3 * r, 36 * k + 3 * r + 3), 16);
-    for (let c = 0; c < 11; c++) if (row & (1 << (10 - c))) L.push([(c - 5) * DOT[0], (r - 5.5) * DOT[1]]);
+  for (let r = 0; r < 9; r++) {
+    const row = parseInt(TYPE.dots.slice(18 * k + 2 * r, 18 * k + 2 * r + 2), 16);
+    for (let c = 0; c < 8; c++) if (row & (1 << (7 - c))) L.push([(c - 3.5) * DOT[0], (r - 4) * DOT[1]]);
   }
   return L;
 };
@@ -68,7 +68,7 @@ float dist(vec2 p, out vec2 n){
   vec3 s = sheet(p); float d = (s.r*255. - 128.)*${(TYPE.range / 127 / EM).toFixed(7)}*gZ.x; n = s.gb*2. - 1.004; float l = length(n); n = l > .01 ? n/l : vec2(0., 1.);
   if(p.x - gCut.y > d){ d = p.x - gCut.y; n = vec2(1., 0.); } if(gCut.x - p.x > d){ d = gCut.x - p.x; n = vec2(-1., 0.); } return d;
 }
-void letter(int k){ vec4 Z = T(k, 1); gCell = int(T(k, 4).w + .5); gZ = Z.xy; gCut = T(k, 6).xyz; }
+void letter(int k){ vec4 Z = T(k, 1); gCell = int(T(k, 4).w + .5); gZ = vec2(max(Z.x, Z.y*.75), Z.y);   gCut = T(k, 6).xyz; }
 
 bool meet(vec3 p, vec3 d, vec3 h, int most, out float t, out vec2 n){ float w = max(length(d.xy), 1e-5); t = 0.; for(int i = 0; i < most; i++){ vec3 q = p + d*t; if(abs(q.z) > h.z + .002 || any(greaterThan(abs(q.xy), h.xy + .6))) return false; float D = dist(q.xy, n); if(D < .02) return true; t += max(D, .10)/w; } return false; }
 `;
@@ -79,7 +79,7 @@ const PIECE = `void piece(float i, vec2 a, out vec3 P, out vec3 N, out vec4 C){
 const SHADE = `vec4 shade(){
   int k = int(id + .5); vec4 A = T(k, 0), Z = T(k, 1), Q = T(k, 2), G = T(k, 3), M = T(k, 5); vec3 eye = page(uEye), at = page(P), c = A.xyz + T(k, 4).xyz*uV0.x, h = Z.xyz*.5, d = normalize(rot(back(Q), at - eye)), e = abs(N)/h, n = vec3(0.); float far = length(at - eye);
   if(e.z >= e.x && e.z >= e.y) n.z = sign(N.z); else if(e.x >= e.y) n.x = sign(N.x); else n.y = sign(N.y); if(dot(n, d) >= 0.) discard;
-  float t = 0., D = -9.; vec2 m = vec2(0., 1.); bool face = n.z != 0.; letter(k); gLod = clamp(log2(${EM}./Z.x*far*uV0.y), 0., 4.);
+  float t = 0., D = -9.; vec2 m = vec2(0., 1.); bool face = n.z != 0.; letter(k); gLod = clamp(log2(${EM}./gZ.x*far*uV0.y), 0., 4.);
   if(A.w < 1.5){ D = dist(N.xy, m); if(D > 0. || !face){ if(D > 0. && !meet(N, d, h, 48, t, m)) discard; face = false; n = vec3(m, 0.); } }
   vec3 q = N + d*t, w = c + rot(Q, q), wn = rot(Q, n); float ink = face ? 1. : 0.;
   if(A.w > 2.5){ G = vec4(M.rgb, 0.); if(face && n.z > 0.){ vec4 b = texelFetch(uPc, ivec2(T(k, 3).xy + floor(clamp(q.xy/Z.xy + .5, 0., .9999)*T(k, 3).zw)), 0); if(b.r > .4 && b.g < .2) b.rgb = vec3(0.); G = vec4(lin(b.rgb), .92); } ink = 1.; }
@@ -95,7 +95,7 @@ const CAST = `void piece(float i, vec2 a, out vec3 P, out vec3 N, out vec4 C){
 }`;
 const SHADOW = `vec4 shade(){
   int k = int(id + .5); vec4 A = T(k, 0), Z = T(k, 1), Q = T(k, 2); vec3 at = page(P), c = A.xyz + T(k, 4).xyz*uV0.x, h = Z.xyz*.5, l = rot(back(Q), uV1.xyz) + 1e-6, p = rot(back(Q), at - c), a1 = (-h - p)/l, b1 = (h - p)/l, lo = min(a1, b1), hi = max(a1, b1);
-  float t0 = max(max(lo.x, lo.y), max(lo.z, 0.)), t1 = min(hi.x, min(hi.y, hi.z)); if(t1 <= t0) discard; letter(k); float far = length(P - uEye); gLod = clamp(log2(${EM}./Z.x*far*uV0.y) + .5, .5, 4.); float t; vec2 n; if(A.w < 1.5 && !meet(p + l*(t0 + .01), l, h, 36, t, n)) discard;
+  float t0 = max(max(lo.x, lo.y), max(lo.z, 0.)), t1 = min(hi.x, min(hi.y, hi.z)); if(t1 <= t0) discard; letter(k); float far = length(P - uEye); gLod = clamp(log2(${EM}./gZ.x*far*uV0.y) + .5, .5, 4.); float t; vec2 n; if(A.w < 1.5 && !meet(p + l*(t0 + .01), l, h, 36, t, n)) discard;
   vec4 z = uVP*vec4(onto(at + vec3(0., 0., .35)), 1.); gl_FragDepth = far > uV5.w ? deepened(gl_FragCoord.z, far) - 3e-7 : z.z/z.w*.5 + .5; return vec4(mix(vec3(1.), uV4.rgb, uV3.w*(1. - T(k, 5).w)*(1. - misty(far))), 1.);
 }`;
 
@@ -129,22 +129,25 @@ const ENDS = [
     [-1, 0, 0, 1, 0, -1],
     [0, 0, -1, 1, 1, 0],
   ],
-  struck = (a, b, y, n, { h = 20, ...o }) =>
+  struck = (a, b, y, n, { h = 20, em = HIGH, ...o }) =>
     [
       [-4, 4],
       [0, 4],
       [3.5, 3],
     ].map(([m, rows], i) => {
       const e = ENDS[n % 3],
-        l = a - WIDE / 2 + e[i] * DOT[0],
-        r = b + WIDE / 2 + e[i + 3] * DOT[0];
-      return slab([(l + r) / 2, y + (m + 0.5) * DOT[1], h * 0.7], [r - l, rows * DOT[1] + 2, h * 1.4], o);
+        k = em / HIGH,
+        R = em / 12,
+        l = a + (e[i] * DOT[0] - WIDE / 2 + 5) * k,
+        r = b + (e[i + 3] * DOT[0] + WIDE / 2 - 9) * k;
+      return slab([(l + r) / 2, y + (m + 0.5) * R, h * 0.7], [r - l, rows * R + 2, h * 1.4], o);
     });
 
 export const word = (s, x, y, o = {}) => {
   const a = [...s],
     at = (i) => x + (i - (a.length - 1) / 2) * STEP * ((o.em ?? HIGH) / HIGH);
   return a.flatMap((ch, i) => {
+    if (ch === ' ') return [];
     if (ch !== '\u2588') return [letter(ch, at(i), y, o)];
     if (a[i - 1] === ch) return [];
     let j = i;

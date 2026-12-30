@@ -246,15 +246,24 @@ export async function build(S, own = {}) {
     lances(S, { n: 8, order: 20.5, deep: true }),
     lances(S, { n: 8, order: 39.5 }),
     shots(S, { n: RING.MANY, order: 41 }),
-    ray(S, { says: '> 档案 3 已读取 你个蠢货', n: 1, crumbs: 1, dot: 3, order: 27 }),
+    ray(S, {
+      says: ['> ', 'FI', 'LE', ' 3', ' L', 'OA', 'DE', 'D ', 'YO', 'U ', 'ID', 'IO', 'T.'],
+      bits: 'FILE3LOADEDYOUIDIOT',
+      n: 1,
+      crumbs: 1,
+      dot: 3,
+      order: 27,
+    }),
     halves(S, { n: 1, order: 40 }),
     souls(S, { n: 2, order: 50 }),
   ]);
-  const says = [
-      [FOOL, cry(S, '* 你个蠢货。'), 5, 0.6],
-      [RING.DIE, cry(S, '* 死吧。'), 5, 0.6],
+  const [q0, , , q1, q2, q3, q4] = FOOL,
+    [d0, , , d1, d2] = RING.DIE,
+    says = [
+      [FOOL, cry(S, '* You IDIOT.'), 5, 0.6, [q0, q0, q0, q0, q0, q1, q1, q1, q2, q3, q3, q4]],
+      [RING.DIE, cry(S, '* Die.'), 6.5, 0.6, [d0, d0, d0, d1, d1, d2]],
     ],
-    loaded = SPOTS.map(([x, y]) => text(S, ['档案 3 已读取'], { x, y, k: 2.75, over: true, order: 62 })),
+    loaded = SPOTS.map(([x, y]) => text(S, ['FILE 3 LOADED'], { x, y, k: 2.75, over: true, order: 62 })),
     life = lifebar(S),
     boss = own.alone ? null : bossbar(S),
     mine = S.plates.slice(from);
@@ -400,8 +409,8 @@ export async function build(S, own = {}) {
       pellets.shut(u);
       deep.set({ red: 0.3, at: [640, 560], time: t, breath: 1, stars: 0, rings: 0.3 * t, full: 0.5 });
 
-      for (const [T, o, k, shake] of says) {
-        const n = s >= (T === FOOL ? OPENS - 0.6 : RING.BLOWN) ? 0 : T.filter((q) => s >= q - 1e-6).length,
+      for (const [T, o, k, shake, TE] of says) {
+        const n = s >= (T === FOOL ? OPENS - 0.6 : RING.BLOWN) ? 0 : TE.filter((q) => s >= q - 1e-6).length,
           v = (s - (T.findLast((q) => s >= q) ?? 0)) * SIX;
         o.show(n, {
           x: T === FOOL ? 640 - (o.w * k) / 2 : 446 - o.w * k,

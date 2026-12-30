@@ -401,7 +401,7 @@ async function build(S) {
             frag: RIPPLE,
             v0: [
               lerp(STILL[0], 668, 0.8) / 1280,
-              396 / 720,
+              lerp(STILL[1], 396, 0.8) / 720,
               0.008 * Math.exp(-v / 0.1) * Math.min(1, v / 0.02),
               0.06 + 1.7 * v,
             ],

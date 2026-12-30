@@ -1,5 +1,5 @@
 import { E, clamp, lerp, norm, sstep, hash, nudge, spring, springs, rig, wander } from '../engine/anim.js';
-import { typing, shown } from '../ui/pix.js';
+import { typing, shown, spread } from '../ui/pix.js';
 import {
   START,
   GLOWS,
@@ -29,16 +29,25 @@ export const WORDS = [519.75, 521.95, 522.8, 523.65, 524.55],
   END = TAKEN + 0.7;
 
 export const LINES = [
-  ['* 为什么……你还要饶恕我？', 501.25, 0.105, 0.22],
-  ['* 我杀了你那么多次……', 505.35, 0.105, 0.22],
-  ['* ……我就是不明白。', 513.5, 0.135, 0.28],
-].map(([s, t, step, dots]) => ({ s, t, times: typing(s, t, step, dots) }));
+  ['* 为什么……|你还要饶恕我？', 501.25, 0.105, 0.22, '* Why...| are you still sparing me?'],
+  ['* 我杀了你那么多次……', 505.35, 0.105, 0.22, '* I killed you so many times...'],
+  ['* ……|我就是不明白。', 513.5, 0.135, 0.28, "* ...|I just can't understand..."],
+].map(([zh, t, step, dots, en]) => {
+  const s = zh.replace('|', ''),
+    times = typing(s, t, step, dots);
+  return { s, t, times, en: en.replace('|', ''), shows: spread(en.split('|'), zh.split('|'), times) };
+});
 export const GONE = [MERCIES[1] - 0.1, MERCIES[2] - 0.1, CLEARS + 0.1];
 
-export const ANSWER = '我会回去，拯救你们所有人',
+export const ANSWER = "I'll go back and save all of you",
   [N1, N2, N3, N4, N5] = WORDS,
-  LETTERS = [N1, N1 + 0.36, N1 + 0.86, N1 + 1.2, N1 + 1.44, N2, N2 + 0.3, N3, N3 + 0.26, N4, N4 + 0.3, N5];
-export const typed = (t) => shown(LETTERS, t);
+  LETTERS = [N1, N1 + 0.36, N1 + 0.86, N1 + 1.2, N1 + 1.44, N2, N2 + 0.3, N3, N3 + 0.26, N4, N4 + 0.3, N5],
+  WRITES = spread(
+    ["I'll go back", ' and save', ' all', ' of', ' you'],
+    ['我会回去，', '拯救', '你们', '所有', '人'],
+    LETTERS,
+  );
+export const typed = (t) => shown(WRITES, t);
 
 export const CURSOR = 519.0,
   blinks = (t) => t >= CURSOR && t < KEY && (t < N1 ? t - CURSOR : t > N5 ? t - N5 : 0) % 0.96 < 0.52;
@@ -315,9 +324,11 @@ export function lost(t, h) {
   }).filter(Boolean);
 }
 
-export const EATEN = Array.from(ANSWER, (_, i) => CLICKS[1] + 0.03 + 0.032 * Math.abs(i - 5.5)),
-  BORN = Array.from(ANSWER, (_, i) => KEY + 0.78 + 0.062 * i),
-  INTO = Array.from(ANSWER, (_, i) => MOTOR + 1.3 + 0.2 * i);
+const PART = 12 / ANSWER.length,
+  HALFWAY = (ANSWER.length - 1) / 2;
+export const EATEN = Array.from(ANSWER, (_, i) => CLICKS[1] + 0.03 + 0.032 * PART * Math.abs(i - HALFWAY)),
+  BORN = Array.from(ANSWER, (_, i) => KEY + 0.78 + 0.062 * PART * i),
+  INTO = Array.from(ANSWER, (_, i) => MOTOR + 1.3 + 0.2 * PART * i);
 
 export function letter(t, i, x, y) {
   const h = hole(t),
@@ -338,7 +349,7 @@ export function letter(t, i, x, y) {
   const k = E.outs(norm(v, 0, 0.6)),
     end = E.in(norm(t, INTO[i], INTO[i] + 0.6)),
     w = t - MOTOR,
-    a = 1.5 * Math.PI + (i - 5.5) * 0.485 + 0.46 * w + 0.13 * Math.max(0, w) ** 2 + 3.6 * end,
+    a = 1.5 * Math.PI + (i - HALFWAY) * 0.485 * PART + 0.46 * w + 0.13 * Math.max(0, w) ** 2 + 3.6 * end,
     X = 218 * Math.cos(a),
     Y = 140 * Math.sin(a),
     far = 0.5 - 0.5 * Math.sin(a),
@@ -347,7 +358,7 @@ export function letter(t, i, x, y) {
   return {
     x: h.x + r * (X * Math.cos(q) - Y * Math.sin(q)),
     y: h.y + r * (X * Math.sin(q) + Y * Math.cos(q)),
-    size: lerp(0.5, lerp(0.92, 0.76, far), k) * (1 - 0.5 * end),
+    size: lerp(0.5, 1.35 * lerp(0.92, 0.76, far), k) * (1 - 0.5 * end),
     dyed: 0.62 * sstep(v, 0.15, 0.7),
     hot: Math.exp(-v / 0.16),
     a: sstep(v, 0, 0.09) * (1 - norm(end, 0.72, 1)) * lerp(1, 0.66, far),

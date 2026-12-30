@@ -9,7 +9,7 @@ import { HEART as MIDDLE, RIPPLE } from '../ui/hole.js';
 import { SHAFTS } from '../ui/light.js';
 import art from '../assets/sprites.json' with { type: 'json' };
 import { SNAP, H0 } from './o1.js';
-import { OPEN, INTO, FROM, LINES, KEEP, TYPE, WHOLE, lamp, look, written } from './o3.js';
+import { OPEN, INTO, FROM, EN, SHOWS, WHOLE, lamp, look, written } from './o3.js';
 
 const { HEARTPATH } = art;
 
@@ -122,7 +122,7 @@ async function gameWindow(S) {
     order: 3.01,
     vis: false,
   });
-  const P = await slide(S, { lines: LINES, keep: KEEP, dust: false, parent: page, order: 3.02 }),
+  const P = await slide(S, { lines: EN, dust: false, parent: page, order: 3.02 }),
     W = written(S, { parent: page, order: 3.05 });
   return (t) => {
     const s = t - OPEN;
@@ -148,7 +148,7 @@ async function gameWindow(S) {
       T: { crack: 99, breath: 99, echo: 99, last: 99, gone: 99 },
     });
     P.paper.a = a;
-    W.show(shown(TYPE, t));
+    W.show(shown(SHOWS, t));
     const n = sstep(t, INTO - 0.05, INTO + 0.12);
     if (n > 0) {
       night.vis = true;

@@ -3,7 +3,7 @@ import { giant, FACE as PIC } from '../ui/giant.js';
 import { body, EYES } from '../ui/body.js';
 import { abyss } from '../ui/abyss.js';
 import { shots } from '../ui/shots.js';
-import { text, shown } from '../ui/pix.js';
+import { text, shown, spread, over } from '../ui/pix.js';
 import { at, LIFESIZE } from './m1.js';
 import { DARK } from './d1.js';
 
@@ -12,6 +12,17 @@ export const TITTER = { s: '* 嘻嘻嘻。', t: [B(17, 3), B(17, 3), B(17, 4), B
     s: ['* ...只杀你一次', '  就满足了吗？'],
     t: [12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 21, 21, 21, 22, 23, 24, 25, 26].map((n) => B(17, n)),
   };
+export const HEE = {
+    s: '* Hee hee hee.',
+    t: [
+      TITTER.t[0],
+      TITTER.t[1],
+      ...[2, 3, 4].flatMap((n) => over(n > 2 ? ' hee' : 'Hee', [TITTER.t[n]], TITTER.t[n] + 0.1)),
+      TITTER.t[5],
+    ],
+  },
+  ONCE = { s: ['* Me? Satisfied...', '  ...killing you only ONE time?'] };
+ONCE.t = spread(ONCE.s, ASK.s, ASK.t);
 
 export const WIPE = B(17, 11),
   TWO = [
@@ -31,11 +42,11 @@ const HIT = [0, 4, 8, 10, 12, 14].map((s) => B(19, s)),
   LEAD = 22;
 
 const pen = (t) => {
-  const n = shown(ASK.t, t);
+  const n = shown(ONCE.t, t);
   let i = 0,
     x = AT[0],
     y = AT[1] + 20;
-  for (const l of ASK.s) {
+  for (const l of ONCE.s) {
     x = AT[0];
     for (const c of l) {
       if (++i >= n) return [x, y];
@@ -63,8 +74,8 @@ async function build(S) {
     deep = abyss(S),
     fly = await shots(S, { n: 4 }),
     glass = { k: K, order: 62, over: true },
-    one = text(S, [TITTER.s], { x: AT[0], y: AT[1], gap: GAP, ...glass }),
-    two = text(S, ASK.s, { x: AT[0], y: AT[1], gap: GAP, lead: LEAD, ...glass });
+    one = text(S, [HEE.s], { x: AT[0], y: AT[1], gap: GAP, ...glass }),
+    two = text(S, ONCE.s, { x: AT[0], y: AT[1], gap: GAP, lead: LEAD, ...glass });
   const plain = (o) =>
       S.add({
         frag: 'vec4 draw(vec2 q){ return vec4(uV0.rgb, 1.); }',
@@ -78,7 +89,7 @@ async function build(S) {
         ...o,
       }),
     life = plain({ v0: [1, 1, 0.02, 0] }),
-    saved = text(S, ['档案 3 已保存'], { x: 44, y: 644, color: [1, 1, 0.02], ...glass, k: 2.75 });
+    saved = text(S, ['FILE 3 SAVED'], { x: 44, y: 644, color: [1, 1, 0.02], ...glass, k: 2.75 });
   let st = null;
   return {
     cuts: [BACK],
@@ -225,8 +236,8 @@ async function build(S) {
         full: 0.5,
       });
       if (!s.lit) for (const p of him.all) p.vis = t >= TWO[0][0];
-      if (t < WIPE) one.show(shown(TITTER.t, t));
-      else if (t < BACK) two.show(shown(ASK.t, t));
+      if (t < WIPE) one.show(shown(HEE.t, t));
+      else if (t < BACK) two.show(shown(ONCE.t, t));
       const w = norm(t, SAVED3, SAVED3 + 0.09),
         e = Math.round(w * 4) / 4;
       life.vis = e > 0;

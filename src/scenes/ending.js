@@ -6,7 +6,7 @@ export const ROOM = STOP + 1.0,
   TURNS = ROOM + 19.7,
   BLACK = TURNS + 1.35;
 
-export const WORD = '未完待续',
+export const WORD = ['TO', 'BE', 'CONTINUED', '...'],
   LETTERS = [0.95, 1.27, 1.59, 2.03].map((d) => BLACK + d),
   GONE = LETTERS[3] + 3.0,
   NAMES = GONE + 0.9,

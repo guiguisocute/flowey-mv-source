@@ -194,7 +194,7 @@ async function build(S) {
       h: 26,
       v0: [1, 1, 0.02, 0],
     }),
-    saved = text(S, ['档案 3 已保存'], { x: 44, y: 644, k: 2.75, color: [1, 1, 0.02], ...glass }),
+    saved = text(S, ['FILE 3 SAVED'], { x: 44, y: 644, k: 2.75, color: [1, 1, 0.02], ...glass }),
     chan = text(S, ['CH 01'], { x: 660, y: -72, z: 3, k: 2, color: [0.55, 1, 0.62], order: 13 }),
     box_ = S.add({
       frag: 'vec4 draw(vec2 q){ return vec4(0., .012, .004, 1.); }',

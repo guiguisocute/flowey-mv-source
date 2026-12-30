@@ -93,11 +93,11 @@ export const lens = (s) => ({
 });
 
 const AIMED = [
-    [58.4, [510, 534]],
-    [66.4, HOME],
+    [58.6, [520, 538]],
+    [66.8, HOME],
   ],
   rests = stays(
-    AIMED.map(([z, to]) => [z - 4.5, to]),
+    AIMED.map(([z, to]) => [z - 4, to]),
     when,
   );
 export const heart = (s) => {
@@ -476,42 +476,54 @@ export const LUMPS = BLOWS.flatMap((b, j) =>
 );
 
 export const ROCKS = [
-  [56, -70, 152],
-  [58.4],
-  [61, 30, 150],
-  [63.6, -160, 160],
-  [66.4],
-  [69, 10, 154],
-  [71.6, 110, 150],
-  [74.4, 125, 152],
-  [77.4, -165, 158],
-  [79.6, -10, 152],
-  [82.4, 175, 150],
-  [85, -140, 154],
-  [88.2, 35, 148],
-  [91, -145, 154],
-  [94, 10, 152],
-  [97, 175, 150],
-  [101.4, 35, 156],
-  [104, -15, 164],
-].map(([z, a, d], i) => {
+  [56, 160],
+  [58.6],
+  [61.4, -164],
+  [64, 170],
+  [66.8],
+  [69, 164],
+  [71.6, 160],
+  [74.4, -166],
+  [77.4, 168],
+  [79.6, 162],
+  [82.4, 160],
+  [85, 164],
+  [88.2, -162],
+  [91, 164],
+  [94, 162],
+  [97, 160],
+  [101.4, 166],
+  [104, 174],
+].map(([z, d], i) => {
   const n = AIMED.findIndex((q) => q[0] === z),
-    [P, Q] = n < 0 ? [] : [n ? AIMED[n - 1][1] : HOME, AIMED[n][1]];
+    T = n < 0 ? 5.5 : 5.8,
+    from = n === 0 ? [1040, 20, -150] : [640 + 470 * Math.cos(i * 2.4), 260 + 380 * Math.sin(i * 2.4), -150],
+    h = rests(n < 0 ? z : z - T),
+    x = 0.72 * (from[0] - 640) + 640 - h[0],
+    y = 0.72 * (from[1] - 360) + 360 - h[1],
+    off = Math.hypot(x, y),
+    a =
+      n < 0
+        ? off < 1.1 * Math.abs(d)
+          ? x < 0
+            ? Math.PI
+            : 0
+          : Math.atan2(y, x) + Math.sign(d) * (x < 0 ? 1 : -1) * Math.acos(Math.abs(d) / off)
+        : Math.atan2(h[1] - AIMED[n][1][1], h[0] - AIMED[n][1][0]);
   return {
     i,
     z,
-    a: n < 0 ? a * RAD : Math.atan2(P[1] - Q[1], P[0] - Q[0]),
-    d: n < 0 ? d : Math.hypot(P[0] - Q[0], P[1] - Q[1]),
-    s: 40 + 14 * hash(i * 3.1),
-    from: [640 + 470 * Math.cos(i * 2.4), 260 + 380 * Math.sin(i * 2.4), -150],
-    T: 5.5,
+    T,
+    from,
+    a,
+    to: n < 0 ? [h[0] + Math.abs(d) * Math.cos(a), h[1] + Math.abs(d) * Math.sin(a)] : h,
+    s: n < 0 ? 40 + 14 * hash(i * 3.1) : 42,
   };
 });
 export const rockAt = (o, s) => {
   const u = (s - o.z + o.T) / o.T;
   if (u < 0) return null;
-  const h = heart(o.z),
-    p = place(lens(o.z), h[0] + o.d * Math.cos(o.a), h[1] + o.d * Math.sin(o.a), FIGHT),
+  const p = place(lens(o.z), ...o.to, FIGHT),
     at = o.from.map((v, i) => v + (p[i] - v) * u);
   at[1] += -120 * Math.sin(Math.PI * Math.min(1, u));
   if (u > 1) {
@@ -623,26 +635,28 @@ export async function build(S, own = {}) {
         S,
         [
           ['> import ', WHITE],
-          ['能量长矛', GRASS],
+          ['Magic Spear', GRASS],
           [' // from Undyne', [0.6, 0.6, 0.64]],
         ],
         K2,
         37,
+        [9, 4, 15],
       ),
       written(
         S,
         [
           ['> ', WHITE],
-          ['一步也别想逃！', WHITE],
+          ["YOU WON'T GET AWAY!", WHITE],
         ],
         K2,
         37,
+        [2, 7],
       ),
     ];
   const o = { w: 700, h: 72 * pt(REST - 420) + 52, dot: HISDOT },
     his = prompt(S, { ...o, order: 20.3 }),
-    bombs = order(S, ['核弹 = 99']),
-    flees = order(S, ['逃跑'.repeat(AGAIN.length / 2)]),
+    bombs = order(S, ['NUKES = 99'], [[3, 5, 6, 7, 8, 9, 10]]),
+    flees = order(S, ['FLEE'.repeat(AGAIN.length / 2)], [AGAIN.map((_, i) => 2 * i + 2)]),
     wide = (what, n) => ((n ? what.at[n - 1][2] : 0) + 26) * HISDOT + 52;
   box.p.fresh = ring.p.fresh = fly.p.fresh = guards.p.fresh = true;
   let tf = 0;
@@ -860,7 +874,7 @@ export async function build(S, own = {}) {
         u = clamp((t - tf) / SH + 0.5),
         two = own.two ? own.two(s) : 0,
         tag = E.io(norm(s, 58, 61)),
-        B = { ...HERE, w: lerp(lerp(HERE.w, 160, tag), own.wide || 336, two), h: lerp(HERE.h, 45, two) };
+        B = { ...HERE, w: lerp(lerp(HERE.w, 190, tag), own.wide || 336, two), h: lerp(HERE.h, 45, two) };
       B.y = 675 - B.h;
       B.w *= own.open?.(s) ?? 1;
       const C = place(l, B.x, B.y, BOXED),

@@ -12,7 +12,7 @@ import { order, prompt } from '../ui/prompt.js';
 import { pips } from '../ui/pips.js';
 import { NINES } from '../data/nines.js';
 import { THINGS6 } from '../data/things6.js';
-import { road, way, grown } from '../ui/volley.js';
+import { way, grown } from '../ui/volley.js';
 import { flicker } from '../ui/hurt.js';
 import { line, sprite } from '../ui/pix.js';
 import { shots, lines } from '../ui/shots.js';
@@ -84,10 +84,14 @@ export const lens = (s) => {
 const CALMLY = 1660;
 
 export const UP = [640, 500],
+  GAPS = [
+    [555, 551],
+    [725, 551],
+  ],
   RUNS = [
-    [71.5, [532, 540]],
-    [78.4, [716, 556]],
-    [86, HOME],
+    [70.9, GAPS[0]],
+    [76.9, HOME],
+    [86.5, GAPS[1]],
     [99.4, UP],
   ];
 const stayed = stays(RUNS, when);
@@ -140,13 +144,13 @@ const petalOf = (i, s, l) => {
   };
 };
 
-const WAS = { x: 640, y: 650.6, w: 265, h: 38.5 },
+const WAS = { x: 640, y: 650.6, w: 349, h: 38.5 },
   boxAt = (s) => {
     const u = E.io(norm(s, 3, 9));
     return Object.fromEntries(Object.keys(WAS).map((k) => [k, lerp(WAS[k], HERE[k], u)]));
   };
 const KD = 2.38 * pt(BOXED),
-  wiped = (s, n) => Math.max(0, n - Math.floor(Math.max(0, s - 1) * 3));
+  wiped = (s, n) => Math.max(0, n - Math.floor(Math.max(0, s - 1) * 7.4));
 
 export const TORN = 8,
   TYPED = [12, 13, 14, 14, 14, 16, 17, 18, 21, 22, 23, 24, 25],
@@ -182,7 +186,7 @@ const BLOWS = [
   [STRUCK, 1],
   [54, 0.6],
   [SMASHED, 0.8],
-  ...[71, 85.5].map((q) => [q, 0.9]),
+  ...[72, 86].map((q) => [q, 0.9]),
   [96, 0.5],
   [103, 0.6],
   [104, 0.6],
@@ -230,34 +234,35 @@ const KINDS = {
   bomb1: [136, 90],
   bomb3: [136, 90],
   bomb0: [136, 90],
-  fly: [86, 90],
-  shears: [108, 0],
-  hand1: [124, 180],
-  hand2: [124, 180],
-  sunflower: [94, null],
+  fly: [80, 90],
+  shears: [100, 0],
+  hand1: [118, 180],
+  hand2: [118, 180],
+  sunflower: [86, null],
   fork: [120, -90],
   key: [108, 135],
   lamp: [108, -90],
-  tip: [136, 0],
+  tip: [110, 0],
 };
+
 export const RINGS = [
-    [63, 'sunflower'],
-    [66, 'hand1'],
-    [69, 'tip'],
-    [72, 'bomb1'],
-    [75, 'lamp'],
-    [77.5, 'fork'],
-    [80, 'fly'],
-    [82.5, 'shears'],
-    [85, 'hand2'],
-    [87.5, 'bomb3'],
-    [90, 'key'],
-    [92, 'tip'],
-    [94, 'bomb0'],
+    [64, 'sunflower', 8.7, 72],
+    [65.6, 'hand1', 8.6],
+    [67.2, 'tip', 8.6],
+    [73.8, 'bomb1', 6.2],
+    [75.2, 'lamp', 6.8],
+    [76.8, 'fly', 7.2],
+    [80, 'fork', 6.8, 86],
+    [82, 'shears', 8],
+    [84, 'hand2', 8],
+    [86, 'bomb3', 8],
+    [92, 'key', 8],
+    [93.6, 'tip', 8],
+    [95.2, 'bomb0', 8],
   ],
-  FLIES = 8,
+  RAYS = 10,
   MOUTH = [640, 290],
-  HITS = [71, 85.5];
+  HITS = RINGS.flatMap((q) => q[3] ?? []);
 
 export const ORDER = 80,
   FOUND = 88,
@@ -269,58 +274,35 @@ const RESTING = lens(70),
     const h = heart(s);
     return room(h[0], h[1]);
   };
-const VOLLEY = (() => {
-  const way_ = road({
-      heart: hearted,
-      lens: (s) => {
-        const l = lens(s);
-        return { x: l.eye[0], y: l.eye[1], zoom: 0.75, z: l.eye[2] - REST };
-      },
-      half: (f) => f.half,
-      reach: 44 * pt(FIGHT),
-      a: 60,
-      b: 112,
-    }),
-    out = [];
-  RINGS.forEach(([s0, k], j) => {
-    const n = k.startsWith('bomb') || k === 'fork' ? 16 : 13,
-      box = THINGS6[k],
+export const VOLLEY = (() => {
+  const out = [];
+  RINGS.forEach(([s0, k, T, strikes], j) => {
+    const box = THINGS6[k],
       [long, front] = KINDS[k],
       size = (long * pt(FIGHT)) / Math.max(box[2], box[3]),
-      h = heart(s0 + FLIES),
-      far = Math.max(150, Math.hypot(h[0] - MOUTH[0], h[1] - MOUTH[1])),
-      aim_ = Math.atan2(h[1] - MOUTH[1], h[0] - MOUTH[0]),
-      hit = HITS.findIndex((q) => Math.abs(q - s0 - FLIES) < 1),
-      first = hit >= 0 ? aim_ : aim_ + Math.PI / n;
-    for (let i = 0; i < n; i++) {
+      h = heart(s0),
+      far = Math.hypot(h[0] - MOUTH[0], h[1] - MOUTH[1]),
+      at = Math.atan2(h[1] - MOUTH[1], h[0] - MOUTH[0]);
+    for (let i = 0; i < RAYS; i++) {
       const born = s0 + ((0.05 * i) % 0.4),
-        make = (d) => {
-          const a = first + (2 * Math.PI * i) / n + d * 0.035,
-            r = far * (1 + 0.1 * (hash(j * 13 + i) - 0.5));
-          return {
-            s0: born,
-            T: FLIES,
-            o: place(RESTING, MOUTH[0] + 14 * Math.cos(a), MOUTH[1] + 22 * Math.sin(a), REST - 90),
-            q: room(MOUTH[0] + r * Math.cos(a), MOUTH[1] + r * Math.sin(a)),
-            size,
-            young: 0.5,
-            soft: 1.25,
-            k,
-            a,
-            half: ((box[2] + box[3]) / 4) * size,
-            r: front === null ? i + 0.12 * (hash(i + j) - 0.5) : a - front * RAD,
-            spin: front === null ? 0.16 : 0,
-            gone: born + 1.7 * FLIES,
-          };
-        };
-      if (hit >= 0 && i === 0) {
-        const S_ = HITS[hit],
-          f = make(0);
-        out.push({ ...f, s0: S_ - FLIES, q: hearted(S_), gone: S_, hit: 1 });
-        continue;
-      }
-      const f = way_.aside(make, 3, 5, 14);
-      if (f) out.push(f);
+        a = at + (2 * Math.PI * i) / RAYS + (i ? 0.03 * (hash(j * 7 + i) - 0.5) : 0),
+        r = far * (1 + (i ? 0.1 * (hash(j * 13 + i) - 0.5) : 0));
+      out.push({
+        s0: born,
+        T,
+        o: place(RESTING, MOUTH[0] + 14 * Math.cos(a), MOUTH[1] + 22 * Math.sin(a), REST - 90),
+        q: room(MOUTH[0] + r * Math.cos(a), MOUTH[1] + r * Math.sin(a)),
+        size,
+        young: 0.5,
+        soft: 1.25,
+        k,
+        a,
+        long: long / 2,
+        r: front === null ? i + 0.12 * (hash(i + j) - 0.5) : a - front * RAD,
+        spin: front === null ? 0.16 : 0,
+        gone: strikes && !i ? strikes : born + 1.7 * T,
+        ring: j,
+      });
     }
   });
 
@@ -388,8 +370,8 @@ async function build(S) {
     ]),
     wall = await pips(S, { n: 8, order: 20.5, file: 'assets/end/nines.png', names: NINES }),
     his = prompt(S, { w: 700, h: 72 * pt(REST - 420) + 52, dot: HISDOT, order: 20.2 }),
-    typed = order(S, ['防御 = 99999999']),
-    none = order(S, ['防御 = 0']),
+    typed = order(S, ['DEFENSE = 99999999'], [[3, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]]),
+    none = order(S, ['DEFENSE = 0'], [[3, 7, 8, 9, 10, 11]]),
     marks = SIXTH.flatMap((q, i) =>
       [20.4, 20.6].map((o, k) => ({
         i,
@@ -405,26 +387,28 @@ async function build(S) {
         S,
         [
           ['* ', WHITE],
-          ['防', SIXTH[0].ink],
-          ['御', SIXTH[1].ink],
+          ['DEF', SIXTH[0].ink],
+          ['ENSE', SIXTH[1].ink],
           [' =', SIXTH[2].ink],
           [' 0', WHITE],
         ],
         K2,
         37,
+        [2, 1, 1, 2, 2],
       ),
       written(
         S,
         [
           ['* ', WHITE],
-          ['查找：', WHITE],
-          ['杀招', [1, 0.16, 0.16]],
+          ['FIND: ', WHITE],
+          ['KILL', [1, 0.16, 0.16]],
           [' → ', WHITE],
-          ['替换：', WHITE],
-          ['治愈', [0.2, 0.95, 0.3]],
+          ['REPLACE: ', WHITE],
+          ['HEAL', [0.2, 0.95, 0.3]],
         ],
         K2,
         37,
+        [2, 3, 2, 3, 3, 2],
       ),
     ],
     things = await pips(S, {

@@ -157,20 +157,20 @@ export const HERE = { x: 640, y: 648, w: 300, h: 27 },
   ink = (name) => SIXTH.find((q) => q.name === name).ink,
   colour = (name) => SIXTH.find((q) => q.name === name).c;
 
-export const written = (S, L, k, o) => {
-  const P = L.map(([str, c]) => {
+export const written = (S, L, k, o, was = []) => {
+  const P = L.map(([str, c], i) => {
     const l = line(S, str);
-    return { l, p: sprite(S, l.tex, { k, x: 0, y: 0, z: 0, order: o, vis: false, v1: [...c, 1] }) };
+    return { l, all: was[i] ?? l.n, p: sprite(S, l.tex, { k, x: 0, y: 0, z: 0, order: o, vis: false, v1: [...c, 1] }) };
   });
   return {
-    n: P.reduce((a, q) => a + q.l.n, 0),
+    n: P.reduce((a, q) => a + q.all, 0),
     w: P.reduce((a, q) => a + (q.l.ends[q.l.n] + 1) * k, 0),
     show(n, x = 0, y = 0, z = 0) {
-      for (const { l, p } of P) {
-        const m = clamp(n, 0, l.n);
+      for (const { l, all, p } of P) {
+        const m = Math.round((clamp(n, 0, all) * l.n) / all);
         p.vis = m > 0;
         if (m > 0) Object.assign(p, { x, y: y - 10 * k, z, clip: [0, 0, l.ends[m] * k, 20 * k] });
-        n -= l.n;
+        n -= all;
         x += (l.ends[l.n] + 1) * k;
       }
     },

@@ -1,7 +1,7 @@
 {
   "name": "flowey-mv-source",
-  "version": "1.0.0",
-  "description": "六魂花战 MV 的 WebGL 2 渲染器与场景源码",
+  "version": "1.1.0",
+  "description": "Omega Flowey MV: WebGL 2 renderer and scenes, English version",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",

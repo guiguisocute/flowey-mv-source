@@ -17,7 +17,7 @@ import {
 import { giant, FACE as PIC } from '../ui/giant.js';
 import { body } from '../ui/body.js';
 import { TAPE, PAUSE } from '../ui/light.js';
-import { sprite, text, typing, shown, SOUL } from '../ui/pix.js';
+import { sprite, text, typing, shown, SOUL, spread } from '../ui/pix.js';
 import { SHOTS } from '../data/shots.js';
 import { FLAT_AT } from '../data/ruins.js';
 import { flicker } from '../ui/hurt.js';
@@ -84,7 +84,9 @@ const THROUGH = [4, 6, 8, 10, 12, 14].map((s) => B(27, s));
 
 export const BEATS = [B(31, 12), B(32, 4), B(32, 12)];
 
-export const SAYS = [...typing('你大声呼救', CATCH + 0.05, 0.05), BRAKE + 0.16, BRAKE + 0.36, BRAKE + 0.58];
+export const SAYS = [...typing('你大声呼救', CATCH + 0.05, 0.05), BRAKE + 0.16, BRAKE + 0.36, BRAKE + 0.58],
+  HELPS = 'You called for help...',
+  TYPES = spread([HELPS], ['你大声呼救...'], SAYS);
 
 export const TEARS = [
   [2, 0.06],
@@ -727,7 +729,7 @@ async function build(S) {
       w: 860,
       h: 78,
     }),
-    says = text(S, ['你大声呼救...'], { x: 244, y: 572, k: 2.5, gap: 3, ...glass, order: 65 });
+    says = text(S, [HELPS], { x: 244, y: 572, k: 2.5, ...glass, order: 65 });
   house.p.more = new Float32Array(68);
   Object.keys(STANDS).forEach((n, i) => {
     const q = STANDS[n];
@@ -949,7 +951,7 @@ async function build(S) {
           v2: [onPane(t, [632, SETS - 26, 0])[1], onPane(t, [632, SETS + 112, 0])[1], 0, 0],
         });
       if (!fx.trip.length) delete fx.trip;
-      says.n_ = shown(SAYS, t);
+      says.n_ = shown(TYPES, t);
     },
     pose(t, c) {
       const s = st,
