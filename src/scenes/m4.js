@@ -9,7 +9,7 @@ import { flicker } from '../ui/hurt.js';
 import { keys, KEYS, NAMES, board, out, into, HIGH, FOOT } from '../ui/keys.js';
 import { prompt, order } from '../ui/prompt.js';
 import { typist, drawn, shade } from '../ui/typist.js';
-import { road, way, lives, grown } from '../ui/volley.js';
+import { way, lives, grown } from '../ui/volley.js';
 import { beans, tossed, spill, splinters, ROUND } from '../ui/peas.js';
 import { beads } from '../ui/beads.js';
 import { solid } from '../ui/solid.js';
@@ -42,28 +42,6 @@ export const SAID = [
   ['> 生成：别留安全区，', '  把他的红心换成相思子！'],
   ['> 删掉所有“行动”按钮，', '  只保留伤害。'],
   ['> ' + '动'.repeat(13), '  ' + '动'.repeat(13)],
-];
-export const TYPING = [
-  [8, 0, 'G', 1],
-  [16, 0, 'Y', 1],
-  [20, 1, 'M', 1],
-  [24, 0, 'H', 1],
-  [26, 1, 'K', 0.4],
-  [28, 1, 'U', 1],
-  [29, 0, 'S', 0.4],
-  [30, 1, 'O', 0.4],
-  [32, 0, 'T', 1],
-  [36, 1, 'B', 1],
-  [40, 0, 'R', 1],
-  [42, 1, 'H', 0.4],
-  [44, 1, 'G', 1],
-  [45, 0, 'D', 0.4],
-  [46, 1, 'J', 0.4],
-  [48, 0, 'V', 1],
-  [52, 1, 'N', 1],
-  [56, 0, 'Y', 1],
-  [58, 1, 'M', 0.4],
-  [60, 1, 'J', 1],
 ];
 export const ENTER = 64;
 
@@ -136,6 +114,193 @@ const under = ([u, v]) => {
   return [n, [clamp(u - k.u, -(k.w / 2 - 14), k.w / 2 - 14), clamp(v - k.v, -20, 20)]];
 };
 
+const WAYS = [
+  [
+    CAP + HOVER,
+    [0, 0, 150],
+    [1, 0, 150],
+    [4.2, -35, 0],
+    [6, -35, 0],
+    [8, -3.9, -66.3],
+    [13.7, -3.9, -66.3],
+    [15.2, -3.9, 4.1],
+    [17.7, -3.9, 4.1],
+    [19.7, 27.2, 70.4],
+    [21.95, 27.2, 70.4],
+    [23.7, 54.4, 12.4],
+    [25.95, 19.4, -62.3],
+    [34.2, 19.4, -62.3],
+    [35.7, 19.4, 8.1],
+    [37.95, 19.4, 8.1],
+    [39.7, 57.9, 8.1],
+    [41.2, 57.9, -62.3],
+    [43.2, 57.9, -62.3],
+    [44.95, 19.4, -62.3],
+    [46.45, -3.9, -12.6],
+    [49.95, -3.9, -12.6],
+    [51.45, -3.9, 57.8],
+    [53.7, -3.9, 57.8],
+    [55.2, 19.4, 8.1],
+    [56.7, 19.4, -62.3],
+    [58.2, 19.4, -62.3],
+    [60.7, -35, -62.3],
+
+    [63.2, -35, -62.3],
+    [64.7, -35, 1.9],
+  ],
+
+  [CAP + ROUND, [CAUGHT, ...SEEDS.taken.at(-1)[2]]],
+
+  [
+    CAP + HOVER,
+    [121.2, 74, 14],
+    [122.8, 52, 24.1],
+    [126, 52, 24.1],
+    [127.8, 91, 24.1],
+    [130, 91, 24.1],
+    [131.7, 91, 104],
+    [134.1, 91, 104],
+    [135.3, 72.3, 64],
+    [138, 72.3, 64],
+    [139.6, 37.3, 64],
+    [142.1, 37.3, 64],
+    [143.3, 18.6, 24],
+    [145.7, 18.6, 24],
+    [147.4, 18.6, 104],
+    [150.1, 18.6, 104],
+    [151.6, 18.6, 33.5],
+    [153.9, 18.6, 33.5],
+    [155.5, -16.4, 33.5],
+    [158, -16.4, 33.5],
+    [159.2, -35, -6.5],
+    [161.8, -35, -6.5],
+    [163.4, -70, -6.5],
+    [166, -70, -6.5],
+    [167.35, -99.7, -6.5],
+    [167.8, -106.7, -21.4],
+    [169.9, -106.7, -21.4],
+    [171.5, -141.7, -21.4],
+    [173, -141.7, -21.4],
+    [174.95, -172, 43],
+    [176.9, -172, 133],
+
+    [178.2, -172, 133],
+    [180.1, -142.3, 70],
+    [182, -100, 70],
+
+    [189.2, -100, 70],
+    [193.6, -196, 70],
+    [196.5, -196, 70],
+    [198.3, -168, 129.7],
+    [202, -168, 129.7],
+    [203.8, -128, 129.7],
+
+    [208.6, -128, 129.7],
+    [211.9, -201, 129.7],
+    [218, -201, 129.7],
+    [219.3, -172, 129.7],
+    [221, -172, 129.7],
+  ],
+  [CAP + 20, [226, KEYS.fight.u + 12, 138], [244.7, KEYS.fight.u + 12, 140]],
+
+  [
+    CAP + HOVER,
+    [245, -282, 140],
+    [256.9, -20, 40.1],
+    [269.45, -20, 40.1],
+    [270.95, 3.3, -9.8],
+    [272.45, 3.3, -80.2],
+    [273.45, 3.3, -80.2],
+    [276.95, 3.3, 84],
+    [281.95, 3.3, 84],
+    [283.45, -20, 133.9],
+    [291.2, 150.5, 133.9],
+    [295.7, 220.5, -15.4],
+    [298.45, 220.5, -15.4],
+    [299.95, 197.2, 34.3],
+    [301.95, 166.1, -32],
+    [303.95, 122.1, -32],
+
+    [305.7, 94.8, 26],
+    [306, 90, 36],
+    [308.4, 90, 36],
+    [310.2, 129.6, 36],
+    [312.6, 129.6, 36],
+    [314.4, 90, 36],
+  ],
+];
+
+export const WAY = WAYS.flatMap(([w, ...P]) => P.map(([s, u, v]) => [s, u, v, w])),
+  TRAP = [90, 8];
+const inside = (s) => s >= SWAP && s < CAUGHT,
+  walk = (s) => {
+    const i = WAY.findLastIndex((k) => s >= k[0]);
+    if (i < 0) return WAY[0].slice(1);
+    if (i >= WAY.length - 1) return WAY.at(-1).slice(1);
+    const a = WAY[i],
+      b = WAY[i + 1],
+      k = (s - a[0]) / (b[0] - a[0]);
+    return [1, 2, 3].map((j) => lerp(a[j], b[j], k));
+  };
+
+export const heartOf = (s) => {
+  if (inside(s)) {
+    const q = SEEDS.at(0, s);
+    if (q) return q.p;
+  }
+  const o = [0, 0, 0];
+  for (let i = -2; i <= 2; i++)
+    walk(s + i * 0.1).forEach((x, j) => {
+      o[j] += x / 5;
+    });
+  return o;
+};
+export const heart = (s) => out(REST, ...heartOf(s));
+
+export const SETS = 4.4,
+  HANGS = 3.4,
+  FLIES = 4.6,
+  DROPS = 6.2;
+const LETTERS = NAMES.filter((n) => /^[A-Z]$/.test(n));
+
+const beside = ([u, v], hand, far, i) =>
+  LETTERS.map((n) => {
+    const x = (hand ? 1 : -1) * (KEYS[n].u - u),
+      y = Math.abs(KEYS[n].v - v);
+    return [n, Math.abs(x - far) + 0.45 * y + (x < 74 ? 400 : 0) + 34 * hash(i * 3.7 + KEYS[n].i)];
+  }).reduce((a, b) => (b[1] < a[1] ? b : a))[0];
+
+const strokes = (L) => (h) =>
+  L.map(([s, hand, hard, far], i) => {
+    if (far) return [s, hand, beside(h(s - (hard < 1 ? 1.8 : 3)), hand, far, i + s), hard];
+    const [n, aside] = under(h(s - SETS));
+    return [s, hand, n, hard, aside, undefined, HANGS];
+  });
+
+export const typing = strokes([
+    [8, 0, 1],
+    [16, 0, 1],
+    [20, 1, 1],
+    [24, 0, 1],
+    [26, 0, 0.4, 130],
+    [28, 1, 1],
+    [29, 0, 0.4, 150],
+    [30, 1, 0.4, 120],
+    [32, 0, 1, 100],
+    [36, 1, 1],
+    [40, 0, 1],
+    [42, 0, 0.4, 130],
+    [44, 1, 1],
+    [45, 0, 0.4, 150],
+    [46, 1, 0.4, 120],
+    [48, 0, 1, 100],
+    [52, 1, 1],
+    [56, 0, 1],
+    [58, 0, 0.4, 130],
+    [60, 1, 1],
+  ]),
+  TYPING = typing(heartOf);
+
 export const CRUSH = [
   [71.5, 0, 'E', 0],
   [73, 1, 'I', 0],
@@ -163,25 +328,37 @@ export const MASH = CRUSH.filter((q) => q[3] && q[0] < SWEPT)
   .map((q) => q[2].toLowerCase())
   .join('');
 
-export const SECOND = [
-  [128, 0, 'H', 1],
-  [132, 0, 'Y', 1],
-  [136, 0, 'D', 1],
-  [138, 0, 'F', 0.4],
-  [140, 0, 'V', 1],
-  [141, 0, 'C', 0.4],
-  [142, 0, 'D', 0.4],
-  [144, 0, 'E', 1],
-  [148, 0, 'N', 1],
-  [152, 0, 'F', 1],
-  [154, 0, 'G', 0.4],
-  [156, 0, 'B', 1],
-  [157, 0, 'V', 0.4],
-  [158, 0, 'C', 0.4],
-  [160, 0, 'D', 1],
-  [164, 0, 'T', 1],
-  [168, 0, 'S', 1],
-];
+export const crosses = (h) => [132, 140, 148, 156, 164, 172, 296].map((s) => [s, h(s - FLIES).slice(0, 2)]),
+  CROSSES = crosses(heartOf);
+
+export const second = (h) => {
+    const X = crosses(h),
+      B = strokes([
+        [128, 0, 1, 110],
+        [136, 0, 1, 110],
+        [138, 0, 0.4, 140],
+        [140, 0, 1, 120],
+        [141, 0, 0.4, 150],
+        [142, 0, 0.4, 120],
+        [144, 0, 1, 110],
+        [152, 0, 1, 110],
+        [154, 0, 0.4, 130],
+        [156, 0, 1, 120],
+        [157, 0, 0.4, 150],
+        [158, 0, 0.4, 120],
+        [160, 0, 1, 110],
+        [164, 0, 1, 120],
+        [168, 0, 1, 110],
+      ])(h);
+    return [
+      ...B,
+      ...[132, 148].map((s) => {
+        const [n, aside] = under(X.find((q) => q[0] === s)[1]);
+        return [s, 0, n, 1, aside, undefined, 2.4];
+      }),
+    ].sort((a, b) => a[0] - b[0]);
+  },
+  SECOND = second(heartOf);
 export const AGAIN = 176,
   OFF = [760, -60];
 
@@ -220,9 +397,17 @@ export const HANDS = [0, 1].map((h) =>
     ...THIRD,
   ]
     .filter((q) => q[1] === h)
-    .map(([s, , k, hard, x, y]) => {
+    .map(([s, , k, hard, x, y, hangs]) => {
       const aside = Array.isArray(x) ? x : null;
-      return [s, k, hard, aside ? y : x, hard && ((s >= 80 && s <= 100) || (s >= 120 && s <= SWEPT)) ? 32 : 0, aside];
+      return [
+        s,
+        k,
+        hard,
+        aside ? y : x,
+        hard && ((s >= 80 && s <= 100) || (s >= 120 && s <= SWEPT)) ? 32 : 0,
+        aside,
+        hangs,
+      ];
     }),
 );
 const HAND = [
@@ -301,30 +486,47 @@ export const lid = (s) => {
   };
 };
 
-export const BOMBS = [
-  [200, 'E', -1, 1],
-  [208, 'F', -1, 1],
-  [216, 'V', -1, 1],
-  [224, 'X', 1, 1],
-  [200, 'J'],
-  [204, 'I', 0, 0, [210, -70]],
-  [208, 'K'],
-  [212, 'U', 0, 0, [122, -70]],
-  [212, [280, 70]],
-  [216, 'M'],
-  [220, 'L'],
-  [220, '7', 0, 0, [87, -140]],
-  [224, 'N'],
-].map(([s0, k, flip, size, at], i) => ({
-  s0,
-  at: at || onto(k),
-  n: Array.isArray(k) ? null : k,
-  i,
-  size: size || 0.8 + 0.3 * hash(i + 2),
-  flip: flip || (i % 2 ? 1 : -1),
-}));
+export const bombs = (h) => {
+    const L = [
+        [200, null, -1, 1],
+        [208, 'F', -1, 1],
+        [216, 'V', -1, 1],
+        [224, 'C', 1, 1],
+        [200, 'J'],
+        [204, 'I', 0, 0, [210, -70]],
+        [208, 'K'],
+        [212, 'U', 0, 0, [122, -70]],
+        [212, [280, 70]],
+        [216, 'M'],
+        [220, 'L'],
+        [220, '7', 0, 0, [87, -140]],
+        [224, 'N'],
+      ],
+      out_ = new Set();
+    return L.map(([s0, k, flip, size, at], i) => {
+      let n = Array.isArray(k) ? null : k,
+        hole = false;
+      if (!k) {
+        at = h(s0 - DROPS).slice(0, 2);
+        n = under(at)[0];
+        hole = out_.has(n) || TORN.some((q) => q[1] === n);
+        if (hole || n === 'D' || !LETTERS.includes(n)) n = null;
+        else out_.add(n);
+      }
+      return {
+        s0,
+        at: at || onto(k),
+        n,
+        i,
+        low: !!n || hole || (at || onto(k))[1] === 140,
+        size: size || 0.8 + 0.3 * hash(i + 2),
+        flip: flip || (i % 2 ? 1 : -1),
+      };
+    });
+  },
+  BOMBS = bombs(heartOf);
 
-const blown = (q, a, b) => {
+export const blown = (q, a, b) => {
   const g = (k) => hash(q.i * 5.1 + k),
     { u, v } = KEYS[q.n],
     w = FOOT + HIGH / 2 + (700 + 160 * g(1)) * a - 1350 * a * a;
@@ -381,124 +583,6 @@ export const BLOWS = [
   [280.02, 1.0, 1],
 ].sort((a, b) => a[0] - b[0]);
 
-const WAYS = [
-  [
-    CAP + HOVER,
-    [0, 0, 150],
-    [4.2, -35, 0],
-    [6.2, -35, 0],
-    [8.2, -1, 72.5],
-    [8.7, 7.5, 72.5],
-    [12.7, 75.5, -72.5],
-    [14.2, 50, -72.5],
-    [17.7, 109.5, 54.4],
-    [20.7, 58.5, 54.4],
-    [24.2, 58.5, -72.5],
-    [29.2, -26.5, -72.5],
-    [33.2, -26.5, 72.5],
-    [37.2, -94.5, -72.5],
-    [39.2, -60.5, -72.5],
-    [43.7, -60.5, 90.6],
-    [49.7, 41.5, 90.6],
-    [54.2, 41.5, -72.5],
-    [56.7, 84, -72.5],
-    [59.7, 33, 36.2],
-    [62.7, -18, -72.5],
-    [63.7, -35, -36.3],
-    [64.7, -35, 0],
-  ],
-
-  [CAP + ROUND, [CAUGHT, ...SEEDS.taken.at(-1)[2]]],
-
-  [
-    CAP + HOVER,
-    [121.2, 74, 14],
-    [122.8, 52, 24],
-    [124.3, 52, 24],
-    [126.8, 94.5, -66.6],
-    [129.3, 52, -66.6],
-    [132.8, -7.5, 60.2],
-    [135.3, -50, 60.2],
-    [137.8, -50, 60.2],
-    [144.8, 69, 60.2],
-    [147.8, 120, -48.5],
-    [150.8, 69, -48.5],
-    [153.3, 26.5, 42.1],
-    [156.3, 26.5, -66.6],
-    [160.8, -50, -66.6],
-    [164.3, -50, 60.2],
-    [168.3, -118, 60.2],
-    [171.3, -169, -48.5],
-    [173.8, -211.5, 42.1],
-
-    [176.3, -172, 132.7],
-    [177.6, -172, 134],
-    [187.2, -12, 140],
-
-    [190.7, -71.5, 13.1],
-    [194.2, -131, 140],
-    [196.7, -173.5, 49.4],
-    [201.7, -88.5, -131.9],
-    [204.2, -46, -41.2],
-    [209.2, -131, 140],
-    [212.7, -190.5, 140],
-    [216.2, -131, 13.1],
-    [219.2, -182, -95.6],
-  ],
-  [CAP + 20, [225.7, KEYS.fight.u, 138], [244.7, KEYS.fight.u, 140]],
-
-  [
-    CAP + HOVER,
-    [245.7, -277, 140],
-    [255.7, -107, 140],
-    [262.7, 12, -113.7],
-    [266.7, 80, 31.3],
-    [269.7, 29, 140],
-    [272.2, -13.5, 140],
-    [280.1, -13.5, -146],
-    [281.5, -13.5, -146],
-    [292, 165, -146],
-    [295.6, 226, -16],
-    [299.6, 158, 129],
-    [302.2, 114, 129],
-    [303.9, 114, 67.5],
-
-    [306.7, 71.5, 67.5],
-    [308.7, 105.5, -5],
-    [310.7, 139.5, 67.5],
-    [313.2, 97, 67.5],
-    [314.7, 71.5, 13.2],
-    [315.8, 90, 36],
-  ],
-];
-
-export const WAY = WAYS.flatMap(([w, ...P]) => P.map(([s, u, v]) => [s, u, v, w])),
-  TRAP = [90, 8];
-const inside = (s) => s >= SWAP && s < CAUGHT,
-  walk = (s) => {
-    const i = WAY.findLastIndex((k) => s >= k[0]);
-    if (i < 0) return WAY[0].slice(1);
-    if (i >= WAY.length - 1) return WAY.at(-1).slice(1);
-    const a = WAY[i],
-      b = WAY[i + 1],
-      k = (s - a[0]) / (b[0] - a[0]);
-    return [1, 2, 3].map((j) => lerp(a[j], b[j], k));
-  };
-
-export const heartOf = (s) => {
-  if (inside(s)) {
-    const q = SEEDS.at(0, s);
-    if (q) return q.p;
-  }
-  const o = [0, 0, 0];
-  for (let i = -2; i <= 2; i++)
-    walk(s + i * 0.1).forEach((x, j) => {
-      o[j] += x / 5;
-    });
-  return o;
-};
-export const heart = (s) => out(REST, ...heartOf(s));
-
 const RIGHTS = 3.2,
   SITS = [-0.5165, -0.0742, 0.8519, -0.0447],
   back_ = (q) => [-q[0], -q[1], -q[2], q[3]],
@@ -527,46 +611,38 @@ const HURTS = LIFE.slice(1).map((q) => when(q[0])),
   KNOCKS = BLOWS.filter((q) => q[1] >= 0.45 && q[0] >= 72).map((q) => q[0]),
   LAIN = beans({ b: REST, t0: ENTER + 0.5, from: LINE, on: BEANS });
 
-export const CROSSES = [
-  [132, 'Y', 40],
-  [140, 'V', 66],
-  [148, 'N', 54],
-  [156, 'B', 48],
-  [164, 'T', 45],
-  [172, 'F', 58],
-  [296, [165, -140], 36],
-];
-
 const AIM = 3.5;
-export const SHOTS = [
-  [136, -1],
-  [144, 1],
-  [152, -1],
-  [160, 1],
-  [168, -1],
-  [168, 1],
-  [204, 1],
-  [220, -1],
-  [292, 1],
-  [300, -1],
-].map(([s, side], i) => {
-  const p = heart(s - AIM);
-  return {
-    i,
-    side,
-    tip: side > 0 ? [846, 254] : [440, 256],
-    goal: [p[0], p[1]],
-    z: p[2],
-    t: when(s),
-    come: when(s - 5.6),
-    line: when(s - AIM),
-    s: 0.24,
-    gap: (t) => {
-      const h = heart(since(t));
-      return [h[0], h[1], 20];
-    },
-  };
-});
+export const guns = (h) =>
+    [
+      [136, 1],
+      [144, 1],
+      [152, -1],
+      [160, 1],
+      [168, -1],
+      [168, 1],
+      [204, 1],
+      [220, -1],
+      [292, 1],
+      [300, -1],
+    ].map(([s, side], i) => {
+      const p = out(REST, ...h(s - AIM));
+      return {
+        i,
+        side,
+        tip: side > 0 ? [846, 254] : [440, 256],
+        goal: [p[0], p[1]],
+        z: p[2],
+        t: when(s),
+        come: when(s - 5.6),
+        line: when(s - AIM),
+        s: 0.24,
+        gap: (t) => {
+          const h = heart(since(t));
+          return [h[0], h[1], 20];
+        },
+      };
+    }),
+  SHOTS = guns(heartOf);
 
 const LENS = rig([
   [-1, { x: 640, y: 360, z: 0, zoom: 0.75 }],
@@ -644,8 +720,6 @@ export const STALKS = [
     [640 + 392, 52, 150],
   ],
   HALF = { doll: 47, dollside: 47, dollhalf: 47 };
-export const FLYING = [],
-  { near, aside } = road({ heart, lens, half: (f) => HALF[f.k], a: 0, b: 128 });
 
 const over = (f) => ({
   ...f,
@@ -657,134 +731,112 @@ const over = (f) => ({
     return d > 70 ? p : [...out(REST, u, v, low + 14 * Math.log1p(Math.exp(d / 14))), p[3]];
   },
 });
-TYPING.filter((q) => q[3] >= 1 && q[0] >= 16).forEach(([s0], j) => {
-  for (let i = 0; i < 18; i++) {
-    const g = (k) => hash(j * 17.3 + i * 3.9 + k),
-      m = (i + j) % 2,
-      o = [STALKS[m][0] + 90 * (g(1) - 0.5), STALKS[m][1] + 150 * (g(2) - 0.5), STALKS[m][2]],
-      a = m ? lerp(-12, 118, g(3)) : lerp(62, 192, g(3)),
-      f = aside(
-        (d) => {
-          const w = (a + d) * RAD,
-            R = 175 + 40 * g(4);
-          return over({
-            k: 'dollhalf',
-            s0: s0 + 0.9 * g(5),
-            T: 8.5,
-            size: 0.27 + 0.1 * g(6),
-            o,
-            q: at(320 + R * Math.cos(w), 205 + 0.85 * R * Math.sin(w), ZH),
+
+export const berries = (h) =>
+    typing(h)
+      .filter((q) => q[3] >= 1 && q[0] >= 16)
+      .flatMap(([s0], j) =>
+        Array.from({ length: 18 }, (_, i) => {
+          const g = (k) => hash(j * 17.3 + i * 3.9 + k),
+            m = (i + j) % 2,
+            o = [STALKS[m][0] + 90 * (g(1) - 0.5), STALKS[m][1] + 150 * (g(2) - 0.5), STALKS[m][2]],
+            s1 = s0 + 0.9 * g(5),
+            w = (m ? lerp(-14, 76, g(3)) : lerp(104, 194, g(3))) * RAD,
+            R = 175 + 40 * g(4),
+            f = { k: 'dollhalf', s0: s1, size: 0.27 + 0.1 * g(6), o };
+          if (s0 === 60 ? i % 4 === 1 : i % 9 === 8 && [16, 20, 36, 40].includes(s0)) {
+            const p = h(s1);
+            return over({
+              ...f,
+              T: s0 === 60 ? 3.5 : 6.2 + 0.8 * g(8),
+              q: out(REST, p[0] + 60 * (g(9) - 0.5), p[1] + 90 * (g(10) - 0.5), p[2]),
+              meant: true,
+            });
+          }
+          return over({ ...f, T: 8.5, q: at(320 + R * Math.cos(w), 205 + 0.85 * R * Math.sin(w), ZH) });
+        }),
+      ),
+  FLYING = berries(heartOf);
+
+export const eyed = (h) =>
+    crosses(h)
+      .map(([s1, [u, v]]) => [s1, [u, v - 19]])
+      .flatMap(([s1, [u0, v0]], j) =>
+        [0, 1].flatMap((left) => {
+          const S = into(REST, STALKS[left]),
+            l = Math.hypot(u0 - S[0], v0 - S[1]),
+            x = (u0 - S[0]) / l,
+            y = (v0 - S[1]) / l,
+            K = Array.from({ length: 17 }, (_, i) => i - 8).filter(
+              (k) => Math.abs(v0 + 43 * k * y) < 178 && Math.abs(u0 + 43 * k * x) < 392 && (k || left),
+            ),
+            most = 43 * K.at(-1);
+          return K.map((k) => {
+            const g = (n) => hash(j * 23.1 + k * 3.7 + 2 * left + n),
+              d = 43 * k,
+              fast = 510 + 40 * g(6);
+            return {
+              k: 'dollhalf',
+              cross: s1,
+              c: s1 - (FLIES * (l + d)) / (l + most),
+              d: s1,
+              p0: [S[0] + 14 * (g(1) - 0.5), S[1], S[2] + 14 * (g(2) - 0.5)],
+              p1: [u0 + d * x, v0 + d * y, CAP + 14],
+              up: 66,
+              r: 0,
+              w: 0,
+              size: 0.3,
+              goes: [fast * x, fast * y],
+              hop: 10,
+            };
           });
-        },
-        5,
-        8 * g(7),
-      );
-    if (f) FLYING.push(f);
-  }
-});
+        }),
+      ),
+  EYED = eyed(heartOf);
 
-const sight = new Map(),
-  seen = (i) => {
-    if (!sight.has(i)) {
-      const c = lens(i / 10),
-        h = heart(i / 10),
-        k = 1559.3 / (1559.3 / c.zoom - h[2]);
-      sight.set(i, [c, h[2], (h[0] - c.x) * k, (h[1] - c.y) * k, k]);
-    }
-    return sight.get(i);
-  };
-const besides = (f) => {
-  const room = (q) => {
-    let r = 1e9;
-    for (let i = Math.ceil(q.c * 10) + 5; i < q.d * 10 + 160; i += i > q.d * 10 + 60 ? 2 : 1) {
-      const p = tossed(q, i / 10);
-      if (!p) break;
-      const o = out(REST, ...p),
-        [c, , x, y, b] = seen(i);
-      const a = 1559.3 / (1559.3 / c.zoom - o[2]);
-      r = Math.min(r, Math.hypot((o[0] - c.x) * a - x, (o[1] - c.y) * a - y) - 13 * a - 14 * b);
-      if (r < -40) break;
-    }
-    return r;
-  };
-  let best = null,
-    wide = -1e9;
-  for (const x of [0, 130, -130, 260, -260, 390, -390])
-    for (const up of [0, 90, -60]) {
-      const q = { ...f, up: f.up + up, goes: [f.goes[0] + x, f.goes[1]] },
-        r = room(q);
-      if (r > 12) return q;
-      if (r > wide) {
-        wide = r;
-        best = q;
-      }
-    }
-  return wide > 0 ? best : null;
-};
-export const EYED = CROSSES.flatMap(([s1, key, arm], j) =>
-  [-1, 1].flatMap((m) =>
-    Array.from({ length: 15 }, (_, i) => {
-      const k = i - 7,
-        g = (n) => hash(j * 23.1 + i * 3.7 + m + n),
-        [u0, v0] = onto(key),
-        u = u0 + 38 * k * Math.cos(arm * RAD),
-        v = v0 + m * 38 * k * Math.sin(arm * RAD),
-        left = m > 0 ? 0 : 1;
-      if (Math.abs(v) > 178 || Math.abs(u) > 392 || (k === 0 && m < 0)) return null;
-      const b = STALKS[left],
-        o = into(REST, [b[0] + 80 * (g(1) - 0.5), b[1] + 150 * (g(2) - 0.5), b[2]]);
-      return {
-        k: 'dollhalf',
-        c: s1 - 4.6 - 1.4 * g(3),
-        d: s1,
-        p0: o,
-        p1: [u, v, CAP + 14],
-        up: 90 + 40 * g(4),
-        r: 0,
-        w: 0,
-        size: 0.3,
-        goes: [70 * Math.sign(k * Math.cos(arm * RAD)) + 60 * (g(5) - 0.5), 300 + 140 * g(6)],
-      };
-    }).filter(Boolean),
-  ),
-)
-  .map(besides)
-  .filter(Boolean);
+export const crawled = (h) =>
+    crawl({
+      heart: (s) => h(s).slice(0, 2),
+      born: [
+        ...['1', 'shift2', 'W', 'O', 'P', 'Q', ',', 'caps'].map((k) => [ALIVE, k]),
+        [264.1, 'item', 'hole'],
+        [272.1, 'V', 'hole'],
+        [288.1, 'mercy', 'hole'],
+      ]
+        .map(([s, k, from]) => ({ s, u: KEYS[k].u, v: KEYS[k].v, k: 'tick', from }))
+        .concat(
+          Array.from({ length: 16 }, (_, i) => {
+            const u = -250 + 500 * ((0.13 + i * 0.618) % 1);
+            return {
+              s: FLOODS + i + 2.6,
+              u,
+              v: -118 + 40 * ((i * 0.38) % 1),
+              k: 'dong',
+              from: into(REST, [640 + 0.9 * u, 356, 215]),
+            };
+          }),
+        ),
+      steps: THIRD.slice(1).map(([s, , , hard]) => [
+        s,
+        s >= FLOODS ? 30 : hard >= 1 ? 30 : 12,
+        s >= FLOODS
+          ? s < FLOODS + 4
+            ? 96 + 9 * (s - FLOODS)
+            : lerp(130, 58, (s - FLOODS - 4) / 11)
+          : s % 16 === 0 || s === 260
+            ? 1
+            : 0,
+        s >= FLOODS ? TRAP : null,
+      ]),
+    }),
+  BUGS = crawled(heartOf);
 
-export const BUGS = crawl({
-  heart: (s) => heartOf(s).slice(0, 2),
-  born: [
-    ...['1', 'shift2', 'W', 'O', 'P', 'Q', ',', 'caps'].map((k) => [ALIVE, k]),
-    [264.1, 'item', 'hole'],
-    [272.1, '7', 'hole'],
-    [288.1, 'mercy', 'hole'],
-  ]
-    .map(([s, k, from]) => ({ s, u: KEYS[k].u, v: KEYS[k].v, k: 'tick', from }))
-    .concat(
-      Array.from({ length: 16 }, (_, i) => {
-        const u = -250 + 500 * ((0.13 + i * 0.618) % 1);
-        return {
-          s: FLOODS + i + 2.6,
-          u,
-          v: -118 + 40 * ((i * 0.38) % 1),
-          k: 'dong',
-          from: into(REST, [640 + 0.9 * u, 356, 215]),
-        };
-      }),
-    ),
-  steps: THIRD.slice(1).map(([s, , , hard]) => [
-    s,
-    s >= FLOODS ? 30 : hard >= 1 ? 30 : 12,
-    s >= FLOODS
-      ? s < FLOODS + 4
-        ? 96 + 9 * (s - FLOODS)
-        : lerp(130, 58, (s - FLOODS - 4) / 11)
-      : s % 16 === 0 || s === 260
-        ? 1
-        : 0,
-    s >= FLOODS ? TRAP : null,
-  ]),
-});
+export const WAITS = [...new Set(BOMBS.map((q) => q.n).filter((n) => n && n !== 'V'))]
+  .map((n) => {
+    const h = heartOf(BITTEN);
+    return [n, Math.abs(Math.hypot(KEYS[n].u - h[0], 0.64 * (KEYS[n].v - h[1])) - 92)];
+  })
+  .reduce((a, b) => (b[1] < a[1] ? b : a))[0];
 
 LAIN.forEach((f, i) => {
   f.r = BUGS.at(BUGS.L[i], ALIVE + 0.01).turn;
@@ -1111,7 +1163,7 @@ async function build(S) {
         if (a < -0.5) continue;
         if (q.n && a >= 0) gone[q.n] = blown(q, a, b);
         if (a > 1.45) continue;
-        const p = out(b, ...q.at, q.n || q.at[1] === 140 ? FOOT : CAP);
+        const p = out(b, ...q.at, q.low ? FOOT : CAP);
         if (a < 0) {
           const y = p[1] + 940 * a - 46;
           if (y > -330)
@@ -1244,6 +1296,10 @@ async function build(S) {
           const n = NAMES.find((n) => Math.abs(KEYS[n].u - x) < KEYS[n].w / 2 && Math.abs(KEYS[n].v - y) < 35);
           if (n && !lies[n]) lies[n] = [dark, wide, x - KEYS[n].u, y - KEYS[n].v + 5];
         };
+      for (const q of BOMBS) {
+        const k = 1 + (s - q.s0) / DROPS;
+        if (k > 0 && k < 1) spotted(...q.at, 0.68 * k, lerp(9, 34, k));
+      }
       if (s >= ALIVE)
         for (const f of BUGS.L) {
           const p = BUGS.at(f, s);
@@ -1268,7 +1324,7 @@ async function build(S) {
       {
         const a = s - BITTEN,
           h = heartOf(BITTEN),
-          o = onto('U'),
+          o = onto(WAITS),
           m = Math.sign(o[0] - h[0]),
           e_ = Math.sign(o[1] - h[1]),
           way_ = Math.atan2(h[0] - o[0], o[1] - h[1]),

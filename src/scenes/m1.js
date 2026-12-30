@@ -54,42 +54,47 @@ export const at = (x, y, z = ZH) => {
 export const LIFESIZE = 0.942;
 
 const WAY = [
-  [T0, 320, 400],
-  [B(1, 2), 320, 400],
-  [B(1, 6), 238, 400],
-  [B(1, 8), 238, 368],
-  [B(1, 12), 330, 368],
-  [B(1, 14), 362, 400],
-  [B(2), 432, 400],
-  [B(2, 3), 432, 348],
-  [B(2, 6), 372, 348],
-  [B(2, 9), 340, 380],
-  [B(3, 2), 340, 380],
-  [B(3, 5), 290, 396],
-  [B(3, 7), 290, 432],
-  [B(3, 9), 252, 432],
-  [B(3, 13), 252, 392],
-  [B(3, 15), 300, 420],
-  [B(4, 3.2), 300, 420],
-  [B(4, 7.2), 466, 420],
-  [B(4, 13.6), 466, 420],
-  [B(5, 0), 408, 340],
-  [B(5, 2), 340, 340],
-  [B(5, 8), 326, 352],
-  [B(5, 13), 326, 352],
-  [B(5, 14), 142, 430],
-  [B(6, 4.6), 142, 430],
-  [B(6, 7), 187, 415],
-  [B(6, 9), 191, 395],
-  [B(6, 11), 248, 384],
-  [B(6, 13), 282, 385],
-  [B(6, 15), 319, 380],
-  [B(7), 320, 404],
-  [B(7, 2), 320, 424],
-  [B(8, 4), 320, 424],
-  [B(8, 8), 320, 400],
-  [DEAD, 320, 400],
-];
+  [0, 320, 400],
+  [14, 320, 400],
+  [18.25, 320, 400],
+  [20, 355, 400],
+  [28, 355, 400],
+  [30, 395, 400],
+  [31.5, 373.8, 378.8],
+  [33.5, 373.8, 378.8],
+  [35, 403.8, 378.8],
+  [51.5, 403.8, 378.8],
+  [53, 403.8, 408.8],
+  [54.5, 433.8, 408.8],
+  [56, 403.8, 408.8],
+  [58.5, 403.8, 408.8],
+  [60, 373.8, 408.8],
+  [61.5, 352.6, 430],
+  [63, 322.6, 430],
+  [64.5, 322.6, 460],
+  [66, 292.6, 460],
+  [67.25, 292.6, 460],
+  [69.25, 332.6, 460],
+  [71.25, 360.9, 431.7],
+  [78.25, 360.9, 431.7],
+  [79.75, 360.9, 401.7],
+  [81.75, 320.9, 401.7],
+  [85.5, 320.9, 401.7],
+  [88, 370.9, 401.7],
+  [93, 370.9, 401.7],
+  [94, 142, 430],
+  [99.75, 142, 430],
+  [102.25, 177.4, 394.6],
+  [103.75, 207.4, 394.6],
+  [104.75, 207.4, 394.6],
+  [106.25, 237.4, 394.6],
+  [110.9, 320, 370],
+  [112, 320, 392],
+  [114, 320, 424],
+  [132, 320, 424],
+  [136, 320, 400],
+  [176, 320, 400],
+].map(([s, x, y]) => [B(0, s), x, y]);
 const walk = (t) => {
   const i = WAY.findLastIndex((k) => t >= k[0]);
   if (i < 0) return WAY[0].slice(1);
@@ -129,76 +134,73 @@ const EYE = [
     [194, 131],
     [447, 131],
   ],
-  HIT = [0, 4, 8, 10, 14],
-  flying = [];
+  HIT = [0, 4, 8, 10, 14];
 
-const miss = (q, tc, r, turn = 0) => {
-  const h = heartAt(tc),
-    dx = q[0] - h[0],
-    dy = q[1] - h[1],
-    d = Math.hypot(dx, dy);
-  if (d >= r && !turn) return q;
-  const a = (d < 1 ? 1.3 : Math.atan2(dy, dx)) + turn;
-  return [h[0] + r * Math.cos(a), h[1] + r * Math.sin(a)];
-};
-for (let n = 0; n < 23; n++)
-  for (const e of [0, 1]) {
-    const t0 = STARS + n * 0.0789474,
-      m = e ? -1 : 1,
-      T = 0.92,
-      a = m * 0.25 + 1.05 * Math.sin(n * 0.52 + e * 1.9),
-      [x, y] = EYE[e];
-    flying.push({
-      t0,
-      T,
-      e,
-      q: miss([x + 330 * Math.sin(a), y + 40 + 330 * Math.cos(a * 0.8)], t0 + T, 38),
-      kind: 0,
-      w: m * (3 + 2 * hash(n + e * 40)),
-    });
-    const turn = HIT.indexOf(n % 16);
-    if (turn >= 0 && n < 22 && (turn + (n >> 4)) % 2 === e) {
-      const T2 = 0.8;
-      for (let j = -5; j <= 5; j++) {
-        const b = (j / 5) * 1.34 + m * 0.22;
-        flying.push({
-          t0: t0 - 0.03,
-          T: T2,
-          e,
-          q: miss([x + 420 * Math.sin(b), y + 30 + 350 * Math.cos(b)], t0 - 0.03 + T2, 37),
-          kind: 0,
-          w: -m * 5,
-        });
+export const TUNE = { sway: 0.78, first: 6.07, spin: [1.02, 0.49], under: 23.81 };
+
+export const rain = (h) => {
+  const L = [];
+  for (let n = 0; n < 23; n++)
+    for (const e of [0, 1]) {
+      const t0 = STARS + n * 0.0789474,
+        m = e ? -1 : 1,
+        [x, y] = EYE[e],
+        turn = HIT.indexOf(n % 16),
+        [p, q] = h(t0),
+        a = Math.atan2(p - x, q - y) + TUNE.sway * Math.sin(n * 0.52 + e * 1.9 + TUNE.first);
+      L.push({
+        t0,
+        T: 0.92,
+        e,
+        q: [x + 330 * Math.sin(a), y + 330 * Math.cos(a)],
+        kind: 0,
+        w: m * (3 + 2 * hash(n + e * 40)),
+      });
+      if (turn >= 0 && n < 22 && (turn + (n >> 4)) % 2 === e) {
+        const s = t0 - 0.03,
+          [u, v] = h(s),
+          b = Math.atan2(u - x, v - y),
+          R = Math.hypot(u - x, v - y);
+        for (let j = -5; j <= 5; j++)
+          L.push({
+            t0: s,
+            T: 0.8,
+            e,
+            q: [x + R * Math.sin(b + j * 0.28), y + R * Math.cos(b + j * 0.28)],
+            kind: 0,
+            w: -m * 5,
+          });
       }
     }
-  }
-FIRE.forEach((t0, e) =>
-  AREOLES.forEach(([u, v], i) => {
-    const r = Math.hypot(u, v);
-    if (r < 0.1 || i % 2) return;
-    const T = 0.6 + 0.05 * hash(i),
-      a = Math.atan2(v, u) + (e ? -0.62 : 0.62),
-      R = 60 + 470 * r,
-      c = e ? [392, 250] : [248, 250];
-    flying.push({
-      t0,
-      T,
-      e,
-      u,
-      v,
-      q: miss([c[0] + R * Math.cos(a), c[1] + R * Math.sin(a)], t0 + T, 38),
-      kind: 1,
-      w: (e ? -1 : 1) * 2.4,
-    });
-  }),
-);
+  FIRE.forEach((t0, e) =>
+    AREOLES.forEach(([u, v], i) => {
+      const r = Math.hypot(u, v);
+      if (r < 0.1 || i % 2) return;
+      const a = Math.atan2(v, u) + (e ? -1 : 1) * TUNE.spin[e],
+        R = 60 + 470 * r,
+        c = e ? [392, 250] : [248, 250];
+      L.push({
+        t0,
+        T: 0.6 + 0.05 * hash(i),
+        e,
+        u,
+        v,
+        q: [c[0] + R * Math.cos(a), c[1] + R * Math.sin(a)],
+        kind: 1,
+        w: (e ? -1 : 1) * 2.4,
+      });
+    }),
+  );
+  return L;
+};
 
 const ALL = [
-  ...EYE.map(([x, y]) => [x, y, 4, 1]),
-  [260, 196, 0, 0.42],
-  [381, 196, 0, 0.42],
-  ...EYES.filter((q) => !q[5]).map(([x, y, z, s]) => [x, y, z + 1, s * 1.1]),
-];
+    ...EYE.map(([x, y]) => [x, y, 4, 1]),
+    [260, 196, 0, 0.42],
+    [381, 196, 0, 0.42],
+    ...EYES.filter((q) => !q[5]).map(([x, y, z, s]) => [x, y, z + 1, s * 1.1]),
+  ],
+  flying = rain(heartAt);
 ALL.forEach(([x, y, z, s], k) => {
   const n = s > 0.9 && k < 2 ? 70 : 9;
   for (let i = 0; i < n; i++) {
@@ -217,7 +219,7 @@ ALL.forEach(([x, y, z, s], k) => {
   }
 });
 
-function cross(f, t) {
+export function cross(f, t) {
   const u = (t - f.t0) / f.T,
     [X, Y, Z] = f.from
       ? at0(...f.from)
@@ -238,7 +240,7 @@ function cross(f, t) {
   if (!f.kind) return [lerp(X, Q[0], g), lerp(Y, Q[1], g), lerp(Z, ZH, g), u];
   const cx = f.e ? at(392, 250)[0] : at(248, 250)[0],
     cy = at(0, 250)[1],
-    w = (f.e ? 0.62 : -0.62) * (1 - Math.min(1, g)),
+    w = (f.e ? 1 : -1) * TUNE.spin[f.e] * (1 - Math.min(1, g)),
     x = lerp(X, Q[0], g),
     y = lerp(Y, Q[1], g),
     ox = lerp(at0(EYE[f.e][0], 0, 0)[0], cx, g),
@@ -250,39 +252,79 @@ function cross(f, t) {
 
 export const at0 = (x, y, z) => [x * 2, y * 2 - 120, z * 2];
 
-const FANS = [
+const FANNED = [
   [
-    [236, 980, 1380, 70, 196, 640, 22],
-    [262, 980, 1400, 190, 122, 560, 16],
+    [224, 980, 1380, 70, 196, 640, 22],
+    [255, 980, 1400, 190, 122, 560, 16],
     [300, 980, 1420, 300, 92, 520, -12],
-    [338, 980, 1400, 410, 126, 560, -18],
-    [366, 980, 1380, 540, 204, 640, -20],
+    [345, 980, 1400, 410, 126, 560, -18],
+    [378, 980, 1380, 540, 204, 640, -20],
   ],
   [
-    [-330, 300, 1240, 392, 470, 940, 22],
-    [-330, 560, 1320, 470, 420, 980, -20],
-    [970, 330, 1240, 300, 486, 940, -22],
-    [970, 620, 1320, 366, 396, 1000, 18],
-    [560, 1020, 1400, 452, 330, 900, 14],
+    [-330, 560, 1320, 590, 399, 929, -20],
+    [970, 620, 1320, 275, 362, 952, 18],
+    [-330, 340, 1240, 392, 510, 940, 22],
+    [970, 380, 1240, 300, 531, 940, -22],
+    [610, 1020, 1400, 505, 330, 900, 14],
   ],
-].map((f, k) =>
-  f.map(([x, y, z, u, v, w, s], i) => {
-    const a = dot(x, y, z),
-      d = dot(u, v, w),
-      l = Math.hypot(d[0] - a[0], d[1] - a[1]),
-      n = [-(d[1] - a[1]) / l, (d[0] - a[0]) / l],
-      p = (q, m) => [lerp(a[0], d[0], q) + n[0] * m, lerp(a[1], d[1], q) + n[1] * m, lerp(a[2], d[2], q)];
-    return { k, i, p: [a, p(0.33, s), p(0.66, -s * 0.8), d], late: 0.016 * [2, 1, 0, 1, 2][i] };
-  }),
-);
-const along = (p, u) => {
+];
+
+export const looked = (p, e) => {
+  const k = (e[2] - ZH) / (e[2] - p[2]);
+  return [320 + (e[0] + (p[0] - e[0]) * k - 640) / LIFESIZE, 240 + (e[1] + (p[1] - e[1]) * k - 360) / LIFESIZE, k];
+};
+
+export const fans = (h) =>
+  FANNED.map((f, k) => {
+    const e = eyeAt(WARN[k], h),
+      [hx, y0] = h(WARN[k]),
+      hy = y0 + TUNE.under * k,
+      side = ([x, y, z, u, v, w], dx, dy) => {
+        const a = looked(at(x + dx, y + dy, z), e),
+          b = looked(at(u + dx, v + dy, w), e),
+          l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        return ((hx - a[0]) * (b[1] - a[1]) - (hy - a[1]) * (b[0] - a[0])) / l;
+      };
+    let dx = 0,
+      dy = 0;
+    for (let i = 0; i < 6; i++) {
+      if (!k) {
+        const s = side(f[2], dx, 0);
+        dx -= s / (side(f[2], dx + 1, 0) - s);
+      } else {
+        const [p, q] = [f[0], f[1]].map((l) => {
+            const s = side(l, dx, dy);
+            return [s, side(l, dx + 1, dy) - s, side(l, dx, dy + 1) - s];
+          }),
+          D = p[1] * q[2] - p[2] * q[1];
+        dx -= (p[0] * q[2] - p[2] * q[0]) / D;
+        dy -= (p[1] * q[0] - p[0] * q[1]) / D;
+      }
+    }
+    return f.map(([x, y, z, u, v, w, s], i) => {
+      const a = dot(x + dx, y + dy, z),
+        d = dot(u + dx, v + dy, w),
+        l = Math.hypot(d[0] - a[0], d[1] - a[1]),
+        n = [-(d[1] - a[1]) / l, (d[0] - a[0]) / l],
+        p = (q, m) => [lerp(a[0], d[0], q) + n[0] * m, lerp(a[1], d[1], q) + n[1] * m, lerp(a[2], d[2], q)];
+      return { k, i, p: [a, p(0.33, s), p(0.66, -s * 0.8), d], late: 0.016 * [2, 1, 0, 1, 2][i] };
+    });
+  });
+export const along = (p, u) => {
   const v = 1 - u;
   return [0, 1, 2].map(
     (k) => p[0][k] * v * v * v + 3 * p[1][k] * v * v * u + 3 * p[2][k] * v * u * u + p[3][k] * u * u * u,
   );
 };
 
-const thrust = (t, s) => {
+export const SOWN = [
+  [320, 418, 0.01],
+  [150, 354, 0.34],
+  [428, 366, 0.16],
+  [118, 452, 0.33],
+];
+
+export const thrust = (t, s) => {
   const u = (t - s) / 0.05 + 1;
   return u <= 0 ? 0 : u < 1 ? 0.25 + 0.75 * u * u : 1;
 };
@@ -298,7 +340,7 @@ const cam = rig([
   [POP, { zoom: 3.6, roll: -10 }, 0.7, 2],
   [FIRE[0], { x: 640, y: 352, zoom: 0.7, roll: 0 }, 0.4, 0.62],
   [FIRE[1], { zoom: 0.78, y: 372, roll: 2 }, 0.34, 0.6],
-  [B(3, 13), { x: 640, y: 404, z: 700, zoom: 1.0, pitch: -9, roll: 0 }, 0.6, 0.9],
+  [B(3, 13), { x: 640, y: 412, z: 700, zoom: 1.0, pitch: -5, roll: 0 }, 0.6, 0.9],
   [STRIKE[0], { zoom: 0.95, roll: -2.4 }, 0.26, 0.5],
   [STRIKE[1], { zoom: 1.08, y: 420, roll: 2.2 }, 0.26, 0.5],
   [WARN[2], { x: 640, y: 424, z: 700, zoom: 1.04, pitch: -5, roll: 0 }, 0.5, 0.9],
@@ -314,10 +356,10 @@ const cam = rig([
   [LAST, { x: HX, y: HY - 34, zoom: 4.0 }, 0.95, 0.95],
 ]);
 
-const follow = (t) => {
+export const follow = (t, h = heartAt) => {
   const c = { ...cam(t) },
     w = clamp((1.3 - c.zoom) / 0.5) * (t < TOUCH ? 1 : 0),
-    d = heartAt(t)[0] - 320;
+    d = h(t)[0] - 320;
   c.x += d * 0.34 * w;
   c.roll += d * 0.012 * w;
   const f = sstep(t, CLOSE, CLOSE + 0.3) * (1 - sstep(t, LAST, DEAD - 0.1));
@@ -338,55 +380,33 @@ export const SEEN = (() => {
 
 const placed = (t, h = heartAt(t)) =>
   sunk(at(...h), eyeAt(t), at0(320, 170, 10), 230 * LIFESIZE, 40, [-220, 140], 1 - sstep(t, B(5, 3), B(5, 6)));
-const eyeAt = (t) => {
-  const c = follow(t),
+export const eyeAt = (t, h = heartAt) => {
+  const c = follow(t, h),
     d = 1559.3 / c.zoom,
     p = (c.pitch * Math.PI) / 180;
   return [c.x, c.y - Math.sin(p) * d, c.z + Math.cos(p) * d];
 };
+const FANS = fans(heartAt);
 
-const large = (f, u) => {
+export const large = (f, u) => {
   const n = Math.min(1, u);
   return f.kind === 1 ? lerp(0.5, 1.15, n) : f.kind === 2 ? lerp(0.5, 0.8, n) : lerp(0.36, 0.98, n);
 };
 
-const seen = new Map(),
-  covers = (f, until = 1e9) => {
-    for (let i = Math.ceil((f.t0 + 0.12 * f.T) * 60); i < Math.min(until, f.t0 + 2.4 * f.T) * 60; i++) {
-      if (!seen.has(i)) seen.set(i, { e: eyeAt(i / 60), h: placed(i / 60) });
-      const { e, h } = seen.get(i),
-        p = cross(f, i / 60);
-      if (p[2] > e[2] - 14) return false;
-      const k = (e[2] - h[2]) / (e[2] - p[2]),
-        x = e[0] + (p[0] - e[0]) * k,
-        y = e[1] + (p[1] - e[1]) * k;
-      if (Math.hypot(x - h[0], y - h[1]) < 10 + 17 * large(f, p[3]) * k) return true;
-    }
-    return false;
-  };
-export const CROSSES = flying.filter((f) =>
-  f.kind === 2
-    ? !covers(f, DEAD - 0.13)
-    : [
-        [0, 0],
-        [44, 0],
-        [48, 0.35],
-        [48, -0.35],
-        [58, 0.7],
-        [58, -0.7],
-        [70, 1.1],
-        [70, -1.1],
-        [84, 1.5],
-        [84, -1.5],
-        [96, 3.1],
-      ].some(([r, a]) => {
-        const q = f.q;
-        if (r) f.q = miss(q, f.t0 + f.T, r, a);
-        if (!covers(f)) return true;
-        f.q = q;
-        return false;
-      }),
-);
+const covers = (f, until) => {
+  for (let i = Math.ceil((f.t0 + 0.12 * f.T) * 60); i < Math.min(until, f.t0 + 2.4 * f.T) * 60; i++) {
+    const e = eyeAt(i / 60),
+      h = placed(i / 60),
+      p = cross(f, i / 60);
+    if (p[2] > e[2] - 14) return false;
+    const k = (e[2] - h[2]) / (e[2] - p[2]),
+      x = e[0] + (p[0] - e[0]) * k,
+      y = e[1] + (p[1] - e[1]) * k;
+    if (Math.hypot(x - h[0], y - h[1]) < 10 + 17 * large(f, p[3]) * k) return true;
+  }
+  return false;
+};
+export const CROSSES = flying.filter((f) => f.kind !== 2 || !covers(f, DEAD - 0.13));
 const FACES = [
     32, 33, 32, 18, 19, 20, 12, 11, 10, 30, 31, 30, 5, 6, 13, 14, 29, 28, 7, 8, 22, 21, 35, 36, 34, 2, 3, 1, 16, 17,
   ],
@@ -679,21 +699,15 @@ async function build(S) {
       }
       if (t >= WARN[0] && t < BUTTON + 0.3) front.push([150, 130, 900, 1.15 + 0.6 * s.hard, [0.92, 0.95, 1], 520]);
 
-      const cx = [
-          [320, 418],
-          [150, 354],
-          [428, 366],
-          [118, 452],
-        ],
-        dots = 0.94;
+      const dots = 0.94;
       if (t >= BUTTON - 0.05 && t < TOUCH + 0.5) {
-        cx.forEach(([x, y], i) => {
+        SOWN.forEach(([x, y, turn], i) => {
           const a = BUTTON + 0.1 * i,
             b = BURST[i];
           if (t >= a && t < b) thinned.push({ a: at(x, y, ZH - 4), r: 60 * dots, w: 1.7, ...ringed(t - a, b - a) });
           if (t >= b)
             for (let j = 0; j < 16; j++) {
-              const g = (j / 16) * 6.2832 + [0.379, 0.002, 0.068, 0.6][i],
+              const g = (j / 16) * 6.2832 + turn,
                 f = (q) => {
                   const r = 12 + 250 * (q - b) + 60 * (q - b) ** 2;
                   return at(x + r * Math.cos(g), y + r * Math.sin(g), ZH + 60 * (q - b));

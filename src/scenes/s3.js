@@ -350,14 +350,14 @@ const FLOOR = 128,
 const ACT = [150, -248, -32],
   SOLE = 34;
 
-const fleeing = line([
-  [STAMPS[0] - 0.15, EDGE - 84],
-  [STAMPS[0] - 0.01, EDGE - 56],
-  [STAMPS[1] - 0.15, EDGE - 56],
-  [STAMPS[1] - 0.01, EDGE - 28],
-  [STAMPS[2] - 0.15, EDGE - 28],
-  [STAMPS[2] - 0.01, EDGE],
-]);
+const LIFTS = 0.29,
+  SEES = 0.15,
+  fleeing = line(
+    STAMPS.flatMap((s, n) => [
+      [s - LIFTS + SEES, EDGE - 84 + 28 * n],
+      [s - 0.01, EDGE - 56 + 28 * n],
+    ]),
+  );
 
 const across = line([
   [RUNS[0], EDGE],
@@ -509,17 +509,18 @@ const RANK = [
   step = (t, z, h, d = 0.15) => {
     const u = norm(t, z - d, z);
     return h * 4 * u * (1 - u);
-  };
+  },
+  lifted = (t, z) => E.out(norm(t, z - LIFTS, z - LIFTS + 0.13)) * (1 - E.in(norm(t, z - 0.1, z)));
 
 export const wall = (t, i) => {
   const { dx, z } = RANK[i],
     front = line(
       STAMPS.flatMap((s, n) => [
-        [s - 0.17, EDGE - 84 + 28 * n - SOLE - (n ? 0 : 28)],
+        [s - LIFTS + SEES, EDGE - 84 + 28 * n - SOLE - (n ? 0 : 28)],
         [s, EDGE - 56 + 28 * n - SOLE],
       ]),
     )(t),
-    hop = STAMPS.reduce((a, s) => a + step(t, s, 13 + 5 * ((i * 2) % 3), 0.17), 0);
+    hop = STAMPS.reduce((a, s) => a + lifted(t, s) * (15 + 5 * ((i * 2) % 3)), 0);
   if (t < B(96, 5)) return [front + dx, SILL - hop, z];
   if (t >= TORN + 0.06) return null;
 

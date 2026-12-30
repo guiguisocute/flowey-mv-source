@@ -9,7 +9,9 @@ const POKE = SEEDS.poke,
   DEG = Math.PI / 180,
   LEAD = 0.25,
   FALL = 0.6,
-  NEAR = 80;
+  NEAR = 80,
+  GO = 1,
+  OVER = 104;
 
 export const SHOULDER = [
   [-190, 215, 600],
@@ -63,6 +65,31 @@ export function typist(L, side, { away, from = L[0][0] - 8, till = L.at(-1)[0] +
           ago: s - a[0],
         };
       }
+    }
+    if (b && b[6]) {
+      const A = a ? [...spot(a), low(a)] : away,
+        B = spot(b),
+        t2 = b[0] - LEAD - FALL,
+        t0 = Math.max(t1 + 0.1, b[0] - b[6] - GO),
+        up = a ? clamp(46 * (t0 - t1), 44, 150) : away[2],
+        k = E.io(norm(s, t0, t0 + GO)),
+        far = lerp(back, 0.4, k);
+      h =
+        lerp(
+          a ? lerp(A[2], up, E.out(norm(s, t1, Math.min(t0, t1 + 1.6)))) : up,
+          OVER + 5 * Math.sin(2.1 * (s - t0)),
+          k,
+        ) +
+        24 * sstep(s, t2 - 0.7, t2);
+      if (s > t2) h = lerp(h, soft(b) / 0.55, norm(s, t2, b[0] - LEAD) ** 2);
+      return {
+        u: lerp(A[0], B[0], k) + (side ? 1 : -1) * far * Math.max(0, h),
+        v: lerp(A[1], B[1], k),
+        h: 0.55 * h,
+        press,
+        hit: a,
+        ago: a ? s - a[0] : 9,
+      };
     }
     const A = a ? [...spot(a), 0] : away,
       B = b ? spot(b) : away,

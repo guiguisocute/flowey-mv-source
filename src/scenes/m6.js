@@ -30,53 +30,52 @@ export const spot = (x, y, z = ZH) => at(320 + (x - 640) / 1.5, 240 + (y - 360) 
   pt = (n, z = ZH) => (n * (FAR - z)) / FOCUS;
 
 export const PACE = 36,
-  WAY = [
-    [640, 632],
-    [460, 632],
-    [587, 505],
-    [806, 631],
-    [1055, 487],
-    [953, 385],
-    [749, 589],
-    [703, 415],
-    [499, 618],
-    [434, 375],
-    [652, 501],
-    [528, 573],
-    [375, 420],
-    [319, 629],
-    [571, 629],
-    [571, 377],
-    [211, 377],
-    [389, 555],
-    [436, 381],
-    [124, 561],
-    [128, 636],
-    [262, 642],
-    [336, 606],
-    [410, 642],
-    [500, 642],
-    [566, 604],
-    [640, 632],
-  ];
-const TIMED = (() => {
-  let q = 0;
-  return WAY.map((p, i) => {
-    if (i) q += Math.hypot(p[0] - WAY[i - 1][0], p[1] - WAY[i - 1][1]) / PACE;
-    return [q, ...p];
-  });
-})();
+  steps = (from, L) => {
+    const o = [from];
+    for (const [s, ...p] of L) {
+      const q = o.at(-1).slice(1),
+        s0 = s ?? o.at(-1)[0];
+      if (s0 > o.at(-1)[0]) o.push([s0, ...q]);
+      o.push([s0 + Math.hypot(p[0] - q[0], p[1] - q[1]) / PACE, ...p]);
+    }
+    return o;
+  };
+
+export const WAY = steps(
+  [0, 640, 632],
+  [
+    [9, 748, 632],
+    [16.5, 856, 632],
+    [25, 792, 568],
+    [28.5, 720, 568],
+    [35.5, 720, 433],
+    [43.4, 720, 454],
+    [46.4, 720, 506],
+    [50.4, 720, 596],
+    [54.4, 682, 634],
+    [58.5, 754, 634],
+    [63.5, 754, 562],
+    [70.3, 797, 562],
+    [72.7, 718, 562],
+    [74.9, 746, 518],
+    [77.3, 656, 518],
+    [84.8, 548, 518],
+    [87.8, 548, 410],
+    [97.9, 440, 440],
+    [106.4, 440, 620],
+    [113.5, 420, 548],
+    [118, 110, 548],
+    [null, 112, 640],
+    [null, 640, 634],
+  ],
+);
 const straight = (s) => {
-  const i = Math.min(
-      TIMED.length - 2,
-      Math.max(
-        0,
-        TIMED.findLastIndex((k) => s >= k[0]),
-      ),
-    ),
-    a = TIMED[i],
-    b = TIMED[i + 1],
-    k = clamp((s - a[0]) / (b[0] - a[0]));
+  if (s <= 0) return WAY[0].slice(1);
+  const i = WAY.findLastIndex((k) => s >= k[0]);
+  if (i >= WAY.length - 1) return WAY.at(-1).slice(1);
+  const a = WAY[i],
+    b = WAY[i + 1],
+    k = (s - a[0]) / (b[0] - a[0]);
   return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 };
 
@@ -139,28 +138,15 @@ const HELD = [
   [219.9, 662, 632],
   [221.4, 676, 604],
   [223.4, 608, 624],
-  [224.4, 606, 594],
-  [226.9, 694, 560],
-  [229.3, 752, 498],
-  [232.7, 640, 470],
-  [237.4, 480, 520],
-  [240.3, 430, 430],
-  [244.1, 470, 560],
-  [247.3, 560, 630],
-  [251, 690, 600],
-  [253.6, 640, 522],
-  [255.2, 598, 560],
-  [256.8, 640, 600],
-  [259.6, 740, 618],
-  [262.4, 806, 542],
-  [265.6, 716, 474],
-  [268.8, 604, 500],
-  [272.0, 490, 520],
-  [275.0, 440, 616],
-  [278.2, 552, 636],
-  [281.6, 660, 586],
-  [285.0, 770, 540],
-  [288.6, 640, 560],
+  [224, 606, 634],
+  [247, 606, 634],
+  [249.1, 606, 560],
+  [264.7, 606, 560],
+  [266.2, 660, 560],
+  [274.2, 660, 560],
+  [275.7, 714, 560],
+  [284.2, 714, 560],
+  [285.7, 768, 560],
 ];
 const held = (s) => {
   const i = Math.min(
@@ -190,48 +176,51 @@ export const COMES = 4,
   ACTS = 8;
 
 export const ORDERS = [
-  { k: 1, kind: 'bomb', x: 552, y: 566, n: 0 },
-  { k: 2, kind: 'bomb', x: 668, y: 566, n: 1 },
-  { k: 3, kind: 'bomb', x: 793, y: 566, n: 2 },
-  { k: 4, kind: 'vine', x: 968, y: 537, turn: -30, from: -1 },
-  { k: 5, kind: 'vine', x: 1024, y: 456, turn: 45, from: 1 },
-  { k: 6, kind: 'vine', x: 923, y: 415, turn: -45, from: -1 },
-  { k: 7, kind: 'vine', x: 831, y: 507, turn: -29, from: 1 },
-  { k: 8, kind: 'bite', x: 746, y: 575 },
-  { k: 9, kind: 'bite', x: 720, y: 477, hit: 1 },
-  { k: 10, kind: 'bite', x: 647, y: 471 },
-  { k: 11, kind: 'gun', x: 640, y: 588, n: 2, side: -1 },
-  { k: 12, kind: 'gun', x: 640, y: 521, n: 0, side: 1 },
-  { k: 13, kind: 'gun', x: 640, y: 382, n: 1, side: -1 },
-  { k: 14, kind: 'torch', x: 330, y: 418, side: -1 },
-  { k: 15, kind: 'torch', x: 950, y: 505, side: 1 },
-  { k: 16, kind: 'bomb', x: 540, y: 566, n: 3 },
-  { k: 16, kind: 'bomb', x: 212, y: 566, n: 0 },
-  { k: 17, kind: 'vine', x: 405, y: 451, turn: 45, from: 1, hit: 1 },
-  { k: 17, kind: 'vine', x: 506, y: 474, turn: 10, from: -1 },
-  { k: 18, kind: 'bite', x: 343, y: 538 },
-  { k: 18, kind: 'gun', x: 640, y: 459, n: 3, side: 1 },
-  { k: 19, kind: 'vine', x: 398, y: 629, turn: 0, from: 1 },
-  { k: 19, kind: 'vine', x: 751, y: 517, turn: 35, from: -1 },
-  { k: 20, kind: 'bomb', x: 470, y: 566, n: 1 },
-  { k: 20, kind: 'bomb', x: 688, y: 566, n: 2 },
-  { k: 21, kind: 'torch', x: 330, y: 542, side: -1 },
-  { k: 21, kind: 'vine', x: 702, y: 449, turn: 0, from: -1 },
-  { k: 22, kind: 'bite', x: 571, y: 470 },
-  { k: 22, kind: 'gun', x: 640, y: 533, n: 0, side: -1 },
-  { k: 23, kind: 'vine', x: 420, y: 377, turn: 0, from: 1 },
-  { k: 23, kind: 'vine', x: 525, y: 560, turn: 28, from: -1 },
+  { k: 1, kind: 'bomb', x: 613, y: 566, n: 0 },
+  { k: 2, kind: 'bomb', x: 639, y: 566, n: 1 },
+  { k: 3, kind: 'bomb', x: 740, y: 566, n: 2 },
+  { k: 4, kind: 'vine', x: 747, y: 633, turn: -26, from: -1 },
+  { k: 5, kind: 'vine', x: 852, y: 629, turn: 33, from: 1 },
+  { k: 6, kind: 'vine', x: 853, y: 634, turn: -32, from: -1 },
+  { k: 7, kind: 'vine', x: 802, y: 572, turn: 23, from: 1 },
+  { k: 8, kind: 'bite', x: 746, y: 592 },
+  { k: 9, kind: 'bite', x: 704, y: 278, hit: 1, drag: [414, 254] },
+  { k: 10, kind: 'bite', x: 476, y: 458 },
+  { k: 11, kind: 'gun', x: 640, y: 440, n: 2, side: -1 },
+  { k: 12, kind: 'gun', x: 640, y: 490, n: 0, side: 1 },
+  { k: 13, kind: 'gun', x: 640, y: 568, n: 1, side: -1 },
+  { k: 14, kind: 'torch', x: 330, y: 614, side: -1 },
+  { k: 15, kind: 'torch', x: 950, y: 648, side: 1 },
+  { k: 16, kind: 'bomb', x: 604, y: 566, n: 3 },
+  { k: 16, kind: 'bomb', x: 904, y: 566, n: 0 },
+  { k: 17, kind: 'vine', x: 754, y: 512, turn: 0, from: 1, hit: 1 },
+  { k: 17, kind: 'vine', x: 640, y: 430, turn: 90, from: -1 },
+  { k: 18, kind: 'bite', x: 905, y: 565 },
+  { k: 18, kind: 'gun', x: 640, y: 646, n: 3, side: 1 },
+  { k: 19, kind: 'vine', x: 741, y: 527, turn: 0, from: 1 },
+  { k: 19, kind: 'vine', x: 875, y: 645, turn: 41, from: -1 },
+  { k: 20, kind: 'bomb', x: 660, y: 566, n: 1 },
+  { k: 20, kind: 'bomb', x: 849, y: 566, n: 2 },
+  { k: 21, kind: 'torch', x: 330, y: 523, side: -1 },
+  { k: 21, kind: 'vine', x: 799, y: 518, turn: 0, from: -1 },
+  { k: 22, kind: 'bite', x: 576, y: 582 },
+  { k: 22, kind: 'gun', x: 640, y: 632, n: 0, side: -1 },
+  { k: 23, kind: 'vine', x: 559, y: 410, turn: 0, from: 1 },
+  { k: 23, kind: 'vine', x: 669, y: 461, turn: 23, from: -1 },
 ].map((o) => ({ ...o, typed: 4 * o.k, comes: 4 * o.k + COMES, strikes: 4 * o.k + ACTS }));
 export const WORDS = { bomb: '核弹！', vine: '毒藤！', bite: '咬他！', gun: '开枪！', torch: '喷火！' };
 
-export const zone = (o) => {
-  const { x, y } = o;
-  if (o.kind === 'bomb') return { x, y: 566, w: o.n === 2 ? 84 : 54, h: 126, r: 0, up: true };
-  if (o.kind === 'vine') return { x, y, w: 44, h: 900, r: o.turn, up: true };
-  if (o.kind === 'bite') return { x, y, w: 206, h: 118, r: 0 };
-  if (o.kind === 'gun') return { x: 640, y, w: 690, h: o.n === 0 || o.n === 3 ? 66 : 30, r: 0 };
-  return { x: o.side < 0 ? 330 : 950, y, w: 400, h: 66, r: 0 };
-};
+export const DRAGS = [2, 0.9],
+  zone = (o, s = -1) => {
+    const u = o.drag ? E.out(norm(s, o.strikes - DRAGS[0], o.strikes - DRAGS[1])) : 0,
+      x = o.x,
+      y = u ? lerp(o.y, o.drag[0], u) : o.y;
+    if (o.kind === 'bomb') return { x, y: 566, w: o.n === 2 ? 84 : 54, h: 126, r: 0, up: true };
+    if (o.kind === 'vine') return { x, y, w: 44, h: 900, r: o.turn, up: true };
+    if (o.kind === 'bite') return { x, y, w: 206, h: u ? lerp(118, o.drag[1], u) : 118, r: 0 };
+    if (o.kind === 'gun') return { x: 640, y, w: 690, h: o.n === 0 || o.n === 3 ? 66 : 30, r: 0 };
+    return { x: o.side < 0 ? 330 : 950, y, w: 400, h: 66, r: 0 };
+  };
 
 export const SHEETS = [
   [104, 5, 3, 96],
@@ -252,8 +241,10 @@ export const SHEETS = [
     if (a !== gap[0] || b !== gap[1])
       C.push({ x, y, w: w / 2 - 3, h: h / 2 - 3, i: j, g, late: Math.hypot(x - 640, (y - 90) * 1.2) / 900 });
   }
-  return { q, from, n, m, gap, C };
+  return { q, from, n, m, gap, C, throws: i === 2 ? gap[0] + 1 + (gap[1] - 1) * n : -1 };
 });
+
+export const STRUCK = 116.8;
 
 export const LASTS = { bomb: 4.6, vine: 4.2, bite: 1.6, gun: 3.4, torch: 3.6 };
 export const reach = (o, s) => {
@@ -277,7 +268,7 @@ export const LIFE = [
   [-1, 1],
   [44, 0.82],
   [76, 0.66],
-  [116.4, 0.5],
+  [STRUCK, 0.5],
   [144, 0.42],
   [148, 0.33],
   [152, 0.24],
@@ -338,7 +329,7 @@ const burnt = (x, end, fast) =>
 
 function act(o, s, s2, t, out) {
   const { F, D, T, R, B: booms } = out,
-    z = zone(o),
+    z = zone(o, s),
     x = s - o.typed,
     after = s - o.strikes,
     seed = o.k * 7 + (o.turn || 0) + (o.n || 0) * 3;
@@ -456,6 +447,16 @@ function act(o, s, s2, t, out) {
   }
   if (o.kind === 'bite') {
     if (after < 0.9) F.push({ ...base, fill: 0.93 - 0.35 * grown });
+    if (o.drag && after > -DRAGS[0] - 0.2 && after < 0) {
+      const e = z.y + z.h,
+        held_ = after < -DRAGS[1] ? 1 : 1 - norm(after, -DRAGS[1], 0);
+      T.push({
+        a: spot(z.x - z.w, e, ZH - 20),
+        b: spot(z.x + z.w, e, ZH - 20),
+        w: pt(3 + 4 * held_),
+        c: [1, 0.05 + 0.9 * held_, 0.05 + 0.85 * held_],
+      });
+    }
     if (x < 4.3) return;
     const S0 = sized('upper', LONG.bite, ZH),
       h = (k) => (THINGS6[k][3] * S0) / pt(1) / 2;
@@ -628,7 +629,7 @@ function sheet(Q, s, s2, t, out) {
         pic: k,
         step,
         scale: flip * pt(fit, Z),
-        white: 0,
+        white: c.i === Q.throws && after > -1.2 ? 0.55 * (Math.floor(-after * SIX * 30 + 1e-6) % 2) : 0,
         torn: 0.3 * Math.exp(-(x * SIX) / 0.05) + 0.5 * norm(after, -0.6, 0),
         fill: 0.8,
       });
@@ -649,6 +650,12 @@ function sheet(Q, s, s2, t, out) {
         const u = (q - Q.q) / (2.6 + 1.2 * c.g(6)),
           z = Z + 860 * u ** 1.5;
         if (u >= 1) return null;
+        if (c.i === Q.throws) {
+          const g = (q - Q.q) / (STRUCK - Q.q),
+            l = Math.hypot(hx - c.x, hy - c.y),
+            far = l - 126 * fit * 0.9;
+          return [...spot(c.x + ((hx - c.x) / l) * far * g, c.y + ((hy - c.y) / l) * far * g, z), u];
+        }
         const f = (FAR - Z) / (FAR - z),
           out_ = 1 + 0.5 * u;
         return [...spot(hx + (c.x - hx) * f * out_, hy + (c.y - hy) * f * out_, z), u];
@@ -662,7 +669,9 @@ function sheet(Q, s, s2, t, out) {
       y: a[1],
       z: a[2],
       s: pt(fit, Z),
-      ...mirror(flip < 0, (c.g(7) - 0.5) * 2.4 * a[3]),
+      ...(c.i === Q.throws
+        ? { r: Math.atan2(hx - c.x, c.y - hy), flat: 1 }
+        : mirror(flip < 0, (c.g(7) - 0.5) * 2.4 * a[3])),
       light: 1.12,
       to: b ? [b[0] - a[0], b[1] - a[1], b[2] - a[2], 0] : undefined,
     });
@@ -815,7 +824,7 @@ export const BLOWS = [
   [0.001, 1.2],
   ...ORDERS.map((o) => [o.strikes, KIND[o.kind] + (o.hit ? 0.9 : 0), o.kind === 'bomb' ? 1 : 0.4]),
   ...SHEETS.map((q, i) => [q.q, 1.5 + 0.3 * i, 0.6]),
-  [116.4, 1.4, 0.4],
+  [STRUCK, 1.4, 0.4],
   [SENT, 0.5, 0.2],
   [RAY, 2.2, 0.8],
   [CAUGHT, 1.6, 0.5],
@@ -924,21 +933,23 @@ const ACTS_ = [
 
 export const JERKS = [262, 264, 268, 270, 274, 278, 280, 284, 286],
   THROWS = [262, 264, 268, 270, 274, 278, 284],
-  AIMS = [0.1, 0.14, 0.08, -0.14, -0.1, 0.1, 0.165];
+  SEED = 36;
+
+export const seed = (n, i, s, h) => {
+  const x = s - THROWS[n] + 2.6;
+  if (x < 0 || x > 17) return null;
+  const a = (200 + 35 * i) * DEG,
+    from = [BLOOM_AT[0] + 104 * Math.cos(a), BLOOM_AT[1] - 74 + 84 * Math.sin(a)],
+    to = Math.atan2(h[1] - from[1], h[0] - from[0]),
+    g = SEED * Math.max(0, x - 2.6),
+    p = [from[0] + Math.cos(to) * g, from[1] + Math.sin(to) * g, E.out(clamp(x / 0.6)), i];
+  return p[1] < 640 && Math.abs(p[0] - 640) < 326 ? p : null;
+};
 export const seedsAt = (s) =>
-  THROWS.flatMap((q, n) =>
-    Array.from({ length: 5 }, (_, i) => {
-      const x = s - q + 2.6;
-      if (x < 0 || x > 17) return null;
-      const a = (200 + 35 * i) * DEG,
-        from = [BLOOM_AT[0] + 104 * Math.cos(a), BLOOM_AT[1] - 74 + 84 * Math.sin(a)],
-        h = heart(q + 1.2),
-        to = Math.atan2(h[1] - from[1], h[0] - from[0]) + AIMS[n] + 0.1 * (i - 2) * (n % 2 ? 1 : -1),
-        g = Math.max(0, x - 2.6),
-        v = 30;
-      return [from[0] + Math.cos(to) * v * g, from[1] + Math.sin(to) * v * g, E.out(clamp(x / 0.6)), i];
-    }),
-  ).filter((p) => p && p[1] < 640 && Math.abs(p[0] - 640) < 326);
+  THROWS.flatMap((q, n) => {
+    const h = heart(q - 0.2);
+    return [0, 1, 2, 3, 4].map((i) => seed(n, i, s, h));
+  }).filter(Boolean);
 
 export const LENS = rig([
   [-1, { x: 640, y: 360, z: 0, zoom: 0.75 }],

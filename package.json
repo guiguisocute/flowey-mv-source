@@ -1,6 +1,6 @@
 {
   "name": "flowey-mv-source",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "六魂花战 MV 的 WebGL 2 渲染器与场景源码",
   "private": true,
   "type": "module",

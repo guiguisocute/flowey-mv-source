@@ -2,6 +2,8 @@
 
 一部用代码拍摄的 [UNDERTALE](https://undertale.com/) 同人 MV。47 个场景从冷开场连续到片尾，全长 10 分 25.511 秒。精灵、网页元素和着色器在同一个 WebGL 2 舞台上合成，可以按时间导出任意一帧或一段视频。
 
+中文、英文两版成片在 [Releases](https://github.com/guiguisocute/flowey-mv-source/releases/latest) 下载，含频闪与恐怖画面。本分支是中文版，英文版源码在 [`en`](https://github.com/guiguisocute/flowey-mv-source/tree/en) 分支。
+
 ![六颗灵魂与红心停在星空和水面之间，来自成片第 364.602 秒](docs/six-souls.png)
 
 ## 渲染上图

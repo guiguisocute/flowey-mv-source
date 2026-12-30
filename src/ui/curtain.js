@@ -10,8 +10,8 @@ export const eyeAt = (w) => [640, 236 + 26 * sstep(w, 0, 128)],
 export const GOLDEN = [
   [463, 437, 12],
   [572, 455, 16],
-  [708, 455, 24],
-  [817, 437, 32],
+  [817, 437, 24],
+  [708, 455, 32],
 ];
 
 export const FALSE = [
@@ -64,6 +64,20 @@ export const DASHES = [44, 56, 60, 100, 108, 116, 124],
   OPENS = FLOWERS.filter((f) => f[4]).map((f) => f[3]),
   WIDE = 64;
 
+export const RINGS = [
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => [4 * k, k < 4 ? 24 : 18, 35, LUMP, 12.5, 1]),
+  ...[0, 1, 2, 3].map((k) => [4 * k + 2, 24, 40.5, NEEDLE, 8, 0]),
+  ...[0, 1, 2, 3].map((k) => [46 + 4 * k, 16, 36, NEEDLE, 8, 1]),
+  ...[0, 1, 2, 3, 4].map((k) => [76 + 4 * k, 16, 33, LUMP, 12, 1]),
+];
+
+export const FANS = FALSE.flatMap(([x, y, hit], j) =>
+  [68, 72, 76, 80, 84, 88, 92].flatMap((w, k) => (w < hit ? [[w, x, y, (k + j) % 2 ? 3 : 4]] : [])),
+);
+
+export const BEGINS = 22,
+  FAN = { from: 36, v: 36, r: 8.5, apart: 0.36 };
+
 export const AIMS = [...GOLDEN, ...FALSE];
 
 export const TRAP = 40,
@@ -74,7 +88,7 @@ export const TRAP = 40,
   FOLDED = 135.4,
   CLASH = 136;
 
-export function curtain(seed) {
+export function curtain(seed, way) {
   const L = [],
     die = (k) => hash(seed * 7.31 + k * 1.93),
     out = (x, y, m = 50) => x < -m || y < -m || x > 1280 + m || y > 720 + m;
@@ -90,16 +104,28 @@ export function curtain(seed) {
     return b;
   }
   const ring = (w0, n, v, turn, o) => {
-    for (let i = 0; i < n; i++) shoot(w0, DOWN + ((i + turn) * TAU) / n, v, o);
-  };
+      for (let i = 0; i < n; i++) shoot(w0, DOWN + ((i + turn) * TAU) / n, v, o);
+    },
+    bearing = (w, [x, y]) => {
+      const h = way(w);
+      return Math.atan2(h[1] - y, h[0] - x);
+    };
+  if (way)
+    for (const [w0, n, v, kind, r, odd] of RINGS)
+      ring(w0, n, v, ((bearing(w0, eyeAt(w0)) - DOWN) * n) / TAU + (odd ? 0 : 0.5), {
+        kind,
+        r,
+        ...(w0 > 40 && w0 < CANNON ? { till: CANNON + 2 } : {}),
+      });
+  if (way)
+    for (const [w0, x, y, n] of FANS) {
+      const a = bearing(w0, [x, y]);
+      for (let i = 0; i < n; i++)
+        shoot(w0, a + (i - (n - 1) / 2) * FAN.apart, FAN.v, { kind: NEEDLE, r: FAN.r, at: [x, y], from: FAN.from });
+    }
 
   {
-    const [a, b, c, d, e] = [1, 2, 3, 4, 5].map(die),
-      by = (0.2 + 0.3 * e) * (die(6) < 0.5 ? 1 : -1);
-    for (let k = 0; k < 8; k++) {
-      ring(4 * k, k < 4 ? 24 : 18, 35, a + k * by, { r: 12.5 });
-      if (k < 4) ring(4 * k + 2, 24, 40.5, b + k * by, { kind: NEEDLE, r: 8 });
-    }
+    const [c, d] = [3, 4].map(die);
     for (let k = 0; k < 32; k++)
       for (let j = 0; j < 3; j++) {
         shoot(16 + k / 2, 0.14 * k + ((j + c) * TAU) / 3, 38, { kind: NEEDLE, r: 7.5 });
@@ -150,23 +176,6 @@ export function curtain(seed) {
       shoot(w0, a, Math.hypot(v, vy), { r: 13, at, from: 0, wall });
     }
   }
-  for (let k = 0; k < 4; k++)
-    ring(46 + 4 * k, 16, 36, die(7) + (k % 2) * 0.5, { kind: NEEDLE, r: 8, till: CANNON + 2 });
-
-  FALSE.forEach(([x, y, hit], j) => {
-    for (const [k, w] of [68, 72, 76, 80, 84, 88, 92].entries())
-      if (w < hit) {
-        const n = (k + j) % 2 ? 3 : 4;
-        for (let i = 0; i < n; i++)
-          shoot(w, DOWN + (i - (n - 1) / 2) * 0.36 + (x - 640) * -0.0009, 36, {
-            kind: NEEDLE,
-            r: 8.5,
-            at: [x, y],
-            from: 36,
-          });
-      }
-  });
-  for (let k = 0; k < 5; k++) ring(76 + 4 * k, 16, 33, die(8) + (k % 2) * 0.5, { r: 12 });
 
   ring(BLOWN, 84, 84, 0, { r: 12, wall: 100 });
   FLOWERS.forEach(([w0, gold, turn, wall, opens], k) => {

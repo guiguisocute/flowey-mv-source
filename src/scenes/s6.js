@@ -82,18 +82,15 @@ const STANDS = [640, 600],
       near = (w) => clamp((w - w1 + 6) / 6);
     return [
       [-16, 640, 360],
-      [-11.3, 500, 470],
-      [-6, 640, 600],
-      [-0.36, 426, 598],
+      [-14.6, 640, 360],
+      [-14.6 + Math.hypot(FLIGHT[0][1] - 640, FLIGHT[0][2] - 360) / 38, ...FLIGHT[0].slice(1)],
       ...FLIGHT.map(([w, x, y]) => [w, x + (STANDS[0] - x1) * near(w), y + (STANDS[1] - y1) * near(w)]),
     ];
   })();
 export const FREE = [
   [HELP, 640, 600],
-  [153.6, 850, 560],
-  [161.4, 560, 500],
-  [165.9, 700, 600],
-  [172.5, 480, 480],
+  [STAR - 1 - 315 / 38, 640, 600],
+  [STAR - 1, 640, 285],
   [STAR, 640, 285],
 ];
 const along = (L, s) => {
@@ -187,7 +184,7 @@ export const FALSES = FALSE.map(([x, y, hit], i) => ({
   SALVOS = [68, 72, 76, 80, 84, 88, 92];
 
 export const CURTAIN = (() => {
-  const L = curtain(SEED);
+  const L = curtain(SEED, heart);
   for (const b of L)
     if (b.opens) {
       const p = at(b, b.opens),

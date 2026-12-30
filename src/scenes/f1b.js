@@ -13,7 +13,7 @@ import { lances, thick } from '../ui/lance.js';
 import { sea, blades } from '../ui/blaze.js';
 import { lines, warned } from '../ui/shots.js';
 import { PARTS } from '../data/giant.js';
-import { road, way, grown } from '../ui/volley.js';
+import { way, grown } from '../ui/volley.js';
 import { bossbar } from '../ui/bossbar.js';
 import * as WAS from './f1.js';
 import {
@@ -96,12 +96,12 @@ const L0 = WAS.lens(WAS.END);
 
 const OUT = 39.5;
 export const RUNS = [
-    [2.4, [640, 376]],
+    [3.2, [640, 376]],
     [13.6, [540, 370]],
     [17.6, [640, 354]],
     [OUT, STAND],
-    [59.6, [564, 562]],
-    [70.4, STAND],
+    [59.9, [494, 560]],
+    [69.6, STAND],
   ],
   heart = stays(RUNS, when, WAS.UP);
 
@@ -357,10 +357,19 @@ export const burning = (s) => {
   return lerp(v, 2.05, E.outs(norm(s, ROARS, ROARS + 4))) * (1 - E.io(norm(s, 99, 112)));
 };
 
-const socketed = (i) => {
-  const [x, , z] = EYES[i];
-  return z > -60 ? null : z > -90 ? [78, 15] : z > -100 ? [x < 320 ? 71 : 75, 17] : [80, 15];
-};
+const LOWEST = EYES.findIndex(([x, y, z]) => Math.abs(x - 320.5) < 3 && y > 300 && z > -30),
+  socketed = (i) => {
+    const [x, , z] = EYES[i];
+    return i === LOWEST
+      ? [64, 13]
+      : z > -60
+        ? null
+        : z > -90
+          ? [78, 15]
+          : z > -100
+            ? [x < 320 ? 71 : 75, 17]
+            : [80, 15];
+  };
 
 const AIMS = {
   52: [
@@ -430,69 +439,60 @@ export const SENT = PUSHES.flatMap(([s0, w], j) => {
 });
 
 const LONG = { thorn: 380, ivy: 230, vine0: 290, vine2: 270, maw: 240, roots: 330 };
-const hearted = (s) => place(lens(s), ...heart(s), FIGHT);
+
+export const THROWS = [
+  [50, 'vine0', 0, [170, 330]],
+  [54, 'thorn', 1, [1150, 290]],
+  [57.6, 'maw', 1, null],
+  [62, 'vine2', 0, [210, 210]],
+  [67.2, 'maw', 0, null],
+  [72, 'vine0', 1, [1080, 250]],
+];
 export const FLUNG = (() => {
-  const way_ = road({
-      heart: hearted,
-      lens: (s) => {
-        const l = lens(s);
-        return { x: l.eye[0], y: l.eye[1], zoom: 0.75, z: l.eye[2] - REST };
-      },
-      half: (f) => f.half,
-      reach: 44 * pt(FIGHT),
-      a: 48,
-      b: 116,
-    }),
-    out = [],
-    add_ = (s0, T, k, from, ang, i) => {
+  const out = [],
+    add_ = (s0, T, k, from, to, i, more = {}) => {
       const box = PARTS[k][0],
-        size = (LONG[k] * pt(FIGHT)) / Math.max(box[2], box[3]),
-        l = lens(s0 + T),
-        h = heart(s0 + T),
-        make = (d) => {
-          const a = ang + d * 0.06,
-            r = 235 + 60 * hash(i * 3.1);
-          return {
-            s0,
-            T,
-            o: from,
-            q: place(l, h[0] + r * Math.cos(a), h[1] + r * 0.82 * Math.sin(a), FIGHT),
-            size,
-            young: 0.7,
-            soft: 1.35,
-            k,
-            i,
-            half: (0.36 * LONG[k] * pt(FIGHT)) / size,
-            r: 6.28 * hash(i * 1.7),
-            spin: (hash(i * 5.3) > 0.5 ? 1 : -1) * lerp(0.1, 0.24, hash(i * 2.9)),
-            gone: s0 + 1.75 * T,
-          };
-        },
-        f = way_.aside(make, 6, 4, 14);
-      if (f) out.push(f);
+        size = (LONG[k] * pt(FIGHT)) / Math.max(box[2], box[3]);
+      out.push({
+        s0,
+        T,
+        o: from,
+        q: to,
+        size,
+        young: 0.7,
+        soft: 1.35,
+        k,
+        i,
+        half: (0.36 * LONG[k] * pt(FIGHT)) / size,
+        r: 6.28 * hash(i * 1.7),
+        spin: (hash(i * 5.3) > 0.5 ? 1 : -1) * lerp(0.1, 0.24, hash(i * 2.9)),
+        gone: s0 + 1.75 * T,
+        ...more,
+      });
     };
-  [
-    [50, 'vine0', 0, 200],
-    [54, 'thorn', 1, -25],
-    [58, 'vine2', 0, 215],
-    [61.5, 'maw', 1, 20],
-    [65, 'thorn', 0, 160],
-    [68.5, 'vine0', 1, -60],
-    [72, 'maw', 0, 235],
-  ].forEach(([s0, k, side, a], i) => add_(s0, 7, k, [2 * (side ? 520 : 120), 2 * 300 - 120, 80], a * RAD, i));
-  for (const [s0, n, turn] of [
-    [92, 10, 0.2],
-    [96, 5, 0.7],
+  THROWS.forEach(([s0, k, side, to], i) =>
+    !to
+      ? add_(s0, 7, k, place(lens(s0), side ? 800 : 440, 190, REST - 80), place(lens(s0 + 7), ...heart(s0), FIGHT), i, {
+          aimed: 1,
+        })
+      : add_(s0, 7, k, [2 * (side ? 520 : 120), 2 * 300 - 120, 80], place(lens(s0 + 7), ...to, FIGHT), i),
+  );
+  for (const [s0, n] of [
+    [92, 10],
+    [96, 5],
   ])
-    for (let i = 0; i < n; i++)
+    for (let i = 0; i < n; i++) {
+      const a = lerp(-206, 26, (i + 0.5) / n) * RAD,
+        z = s0 + 0.5 * hash(i * 4.1);
       add_(
-        s0 + 0.5 * hash(i * 4.1),
+        z,
         7,
         ['thorn', 'maw', 'vine2', 'thorn', 'maw'][i % 5],
-        [640 + 160 * Math.cos(turn + (6.283 * i) / n), 330 + 110 * Math.sin(turn + (6.283 * i) / n), 60],
-        turn + (6.283 * i) / n,
+        [640 + 160 * Math.cos(a), 330 + 110 * Math.sin(a), 60],
+        place(lens(z + 7), 640 + (430 + 90 * hash(i * 3.1 + s0)) * Math.cos(a), 330 + 330 * Math.sin(a), FIGHT),
         20 + i + s0,
       );
+    }
   return out;
 })();
 
@@ -750,7 +750,14 @@ async function build(S) {
             return v > 0.9 ? null : { dy: 640 * v * v, s: 1 };
           }
           const b = socketed(i);
-          return b && s > b[0] ? (s > b[0] + b[1] ? null : { gone: 2 + 1.45 * norm(s, b[0], b[0] + b[1]) }) : {};
+          return b && s > b[0]
+            ? s > b[0] + b[1]
+              ? null
+              : {
+                  gone: 2 + 1.45 * norm(s, b[0], b[0] + b[1]),
+                  dy: i === LOWEST ? 26 * norm(s, b[0], b[0] + b[1]) ** 2 : 0,
+                }
+            : {};
         }
         if (g === 'tails') {
           const a = 46 + 2 * (i % 5),
@@ -934,7 +941,7 @@ async function build(S) {
           s: z / 2,
           r,
           own: 3.25,
-          gone: 2.02 + 0.58 * clamp(p[3] / 1.7),
+          gone: 2.02 + (f.aimed ? 0.26 : 0.58) * clamp(p[3] / 1.7),
           to: [g[0] - d[0], g[1] - d[1], g[2] - d[2], f.spin * (s2 - s)],
         });
         for (const [j, w] of [0.3].entries())
