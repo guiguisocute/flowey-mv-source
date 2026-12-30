@@ -47,6 +47,7 @@ button:focus-visible {
   height: 100dvh;
 }
 #film,
+#movie,
 #sky {
   position: absolute;
   width: 100%;
@@ -228,6 +229,7 @@ progress::-moz-progress-bar {
   letter-spacing: 0.4px;
 }
 #start,
+#render,
 #retry {
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -244,16 +246,59 @@ progress::-moz-progress-bar {
   box-shadow: 0 5px #59394c;
 }
 #start:hover,
+#render:hover,
 #retry:hover {
   color: white;
 }
-#start img {
+#start img,
+#render img {
   width: 22px;
 }
 #start:active,
+#render:active,
 #retry:active {
   transform: translateY(3px);
   box-shadow: none;
+}
+#plan {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+#quality {
+  font: 14px var(--font);
+  color: #fffdf5;
+  background: #110c1f;
+  border: 1px solid #766487;
+  border-radius: 0;
+  padding: 7px 12px;
+  cursor: pointer;
+  max-width: 100%;
+}
+#note {
+  margin: 2px 0 0;
+  line-height: 1.7;
+  color: #e5deef;
+  white-space: pre-line;
+  font-size: 14px;
+}
+#options {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 4px;
+  color: #c6bbcf;
+  font-size: 13px;
+}
+#options a, #options button {
+  color: inherit;
+  padding: 10px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#options a:hover, #options button:hover {
+  color: var(--gold);
 }
 #error {
   font-size: 14px;
@@ -440,9 +485,28 @@ input {
     min-height: 60px;
     margin-top: 5%;
   }
-  #start {
+  #start, #render {
     min-height: 42px;
     font-size: 16px;
+  }
+  #plan {
+    gap: 9px;
+  }
+  #quality {
+    padding: 4px;
+    font-size: 12px;
+  }
+  #note, #options {
+    font-size: 12px;
+  }
+  #options {
+    margin-top: 0;
+  }
+  #options a, #options button {
+    padding: 6px 0;
+  }
+  .intro:has(#plan:not([hidden])) .souls {
+    display: none;
   }
   #detail {
     font-size: 10px;

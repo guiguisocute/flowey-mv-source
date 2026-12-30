@@ -144,8 +144,18 @@ async function prepare() {
 }
 if (!process.argv.includes('--bundle-only')) await prepare();
 if (!process.argv.includes('--prepare-only')) {
+  // Invalidate rendered frames when the art, renderer or soundtrack changes.
+  // Player UI releases should leave viewers' existing copies intact.
+  const engine = await build({
+    entryPoints: [path.join(here, 'renderer.js')],
+    bundle: true, minify: true, format: 'esm', target: 'es2022', write: false,
+  });
+  const version = createHash('sha256').update('film-v1').update(engine.outputFiles[0].contents)
+    .update(fs.readFileSync(path.join(output, 'stage.json')))
+    .update(fs.readFileSync(path.join(output, 'mix.m4a'))).digest('hex');
   await build({
     entryPoints: [path.join(here, 'watch.js')],
+    define: { FILM_VERSION: JSON.stringify(version) },
     bundle: true,
     minify: true,
     format: 'esm',

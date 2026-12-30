@@ -1,5 +1,6 @@
 import { Player, duration } from './renderer.js';
 import { garden } from './garden.js';
+import { prepare } from './prepare.js';
 
 const $ = (id) => document.getElementById(id);
 const film = $('film'),
@@ -12,6 +13,7 @@ const waiting = $('waiting'),
   retryPlay = $('resume');
 const mobile = matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.deviceMemory < 4;
 let player,
+  cachedDraw,
   audioURL,
   playTimer,
   playId = 0,
@@ -134,15 +136,25 @@ function resume() {
   clearTimeout(playTimer);
   playTimer = setTimeout(() => playBlocked(id), 15000);
   sound.play().catch((e) => {
+    if (id === playId && e.name === 'NotSupportedError' && retryNativeAudio()) return;
     if (e.name !== 'AbortError') playBlocked(id);
   });
 }
 sound.onplaying = () => {
   clearTimeout(playTimer);
   $('buffering').hidden = true;
-  player.begin();
+  player?.begin();
 };
-sound.onerror = () => playBlocked(playId);
+function retryNativeAudio() {
+  if (!cachedDraw || !sound.src.startsWith('blob:')) return false;
+  URL.revokeObjectURL(sound.src);
+  sound.src = 'mix.m4a?v=2';
+  if (running) resume();
+  return true;
+}
+sound.onerror = () => {
+  if (!retryNativeAudio()) playBlocked(playId);
+};
 retryPlay.onclick = () => {
   if (sound.error) sound.src = 'mix.m4a?v=2';
   setPlaying(true);
@@ -186,6 +198,18 @@ async function tick() {
   if (seeking || busy || !start.hidden) return;
   const at = sound.currentTime,
     frame = Math.floor(at * 60);
+  if (cachedDraw) {
+    busy = true;
+    try {
+      await cachedDraw(at);
+      update();
+    } catch (e) {
+      fail(e);
+    } finally {
+      busy = false;
+    }
+    return;
+  }
   if (last === frame && (running || lastQuality === 'master')) return;
   const target = player.sceneAt(at);
   if (!player.available.has(target.id)) {
@@ -232,6 +256,7 @@ function jump(t) {
   last = -1;
   update();
   wake();
+  if (cachedDraw && running && !sound.ended) resume();
 }
 function toggle() {
   if (sound.ended) jump(0);
@@ -295,14 +320,15 @@ document.addEventListener('keydown', (e) => {
   else return;
   e.preventDefault();
 });
-start.onclick = () => {
+function startPlayback() {
   $('cover').hidden = start.hidden = true;
   controls.hidden = false;
   setPlaying(true);
   volume();
   update();
   tick();
-};
+}
+start.onclick = startPlayback;
 
 async function boot() {
   garden($('sky'));
@@ -310,10 +336,21 @@ async function boot() {
     if (!$('cover').hidden) garden($('sky'));
   });
   await new Promise(requestAnimationFrame);
+  seek.max = duration;
+  if (new URLSearchParams(location.search).get('live') !== '1') {
+    return prepare(mobile, cached => {
+      cachedDraw = cached.draw;
+      // Probe the local AAC while the play button is visible. WebKit ports
+      // that reject blob audio can use the original range-enabled URL.
+      sound.preload = 'metadata';
+      sound.src = cached.audioURL;
+      $('sampling').hidden = true;
+      return startPlayback;
+    });
+  }
   const width = mobile ? 1280 : 1920;
   if (mobile) budget = 2;
   player = new Player(film, width);
-  seek.max = duration;
   const ready = player.init(report, mobile);
   if (mobile) await ready;
   else await Promise.all([ready, loadAudio()]);

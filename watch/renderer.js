@@ -54,8 +54,8 @@ async function compile(stage, programs, linked, initial, afterStart) {
 
 // Start with the hall and the desktop. Load larger battle atlases in order of
 // first use, before playback reaches them, without starving the audio download.
-async function unpack({ file, list }, onBytes) {
-  const response = await fetch(file);
+async function unpack({ file, list }, onBytes, signal) {
+  const response = await fetch(file, { signal });
   if (!response.ok) throw Error('Missing texture pack ' + file);
   const reader = response.body.getReader(),
     chunks = [];
@@ -68,6 +68,7 @@ async function unpack({ file, list }, onBytes) {
     onBytes(bytes);
   }
   const data = new Blob(chunks);
+  signal?.throwIfAborted();
   let offset = 0;
   for (const [name, length, type] of list) {
     imageURLs.set(name, URL.createObjectURL(data.slice(offset, offset + length, type)));
@@ -76,7 +77,7 @@ async function unpack({ file, list }, onBytes) {
   if (offset !== bytes) throw Error('Incomplete texture pack ' + file);
 }
 
-function preload(packs, through, progress, afterStart) {
+function preload(packs, through, progress, afterStart, signal) {
   const sizes = packs.map((p) => p.list.reduce((n, [, length]) => n + length, 0));
   const prefix = (n) => sizes.slice(0, n).reduce((a, b) => a + b, 0);
   const initial = prefix(through.o4);
@@ -92,9 +93,10 @@ function preload(packs, through, progress, afterStart) {
           if (i < through.o4) progress(state.bytes, initial);
         };
         try {
-          await unpack(pack, report);
+          await unpack(pack, report, signal);
         } catch {
-          await unpack(pack, report);
+          signal?.throwIfAborted();
+          await unpack(pack, report, signal);
         }
       })
       .catch((error) => {
@@ -112,8 +114,8 @@ export class Player extends Stage {
     this.textures = new Map();
   }
 
-  async init(progress, mobile = false) {
-    const r = await fetch('stage.json');
+  async init(progress, mobile = false, signal) {
+    const r = await fetch('stage.json', { signal });
     if (!r.ok) throw Error('Cannot load shader list');
     const { programs, usage, packs, through } = await r.json();
     // Keep later shader links and large texture packs off the phone's startup path.
@@ -128,7 +130,7 @@ export class Player extends Stage {
           ready[i] = resolve;
         })
     );
-    this.assets = preload(packs, through, (n, total) => progress('textures', n, total), afterStart);
+    this.assets = preload(packs, through, (n, total) => progress('textures', n, total), afterStart, signal);
     this.available = new Set();
     this.compiled = new Map(
       scenes.map((s) => [
@@ -153,6 +155,13 @@ export class Player extends Stage {
   begin() {
     this.startLoading?.();
     this.startLoading = null;
+  }
+
+  dispose() {
+    this.mo.disconnect();
+    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
+    for (const url of imageURLs.values()) URL.revokeObjectURL(url);
+    imageURLs.clear();
   }
 
   // All HTML layers in the film are static. Their positions, clips, etc. remain live.

@@ -7,14 +7,15 @@
     <title>六魂花战 · GARDEN</title>
     <meta
       name="description"
-      content="UNDERTALE 同人 MV《六魂花战》，音乐 DM DOKURO。由你的设备实时渲染，全长 10 分 26 秒。含频闪与恐怖画面。"
+      content="UNDERTALE 同人 MV《六魂花战》，音乐 DM DOKURO。在本机渲染一次，随时回看。全长 10 分 26 秒。含频闪与恐怖画面。"
     />
     <link rel="icon" href="heart.svg" />
-    <link rel="stylesheet" href="watch.css" />
+    <link rel="stylesheet" href="watch.css?v=3" />
   </head>
   <body>
     <main id="screen">
-      <canvas id="film" aria-label="六魂花战原版实时演出"></canvas>
+      <canvas id="film" aria-label="六魂花战原版演出"></canvas>
+      <video id="movie" playsinline controls hidden preload="metadata" aria-label="六魂花战本机回放"></video>
       <audio id="sound" preload="none" playsinline></audio>
       <p id="waiting" role="status" hidden>正在准备场景…</p>
       <p id="buffering" role="status" hidden>正在启动原声…</p>
@@ -52,12 +53,22 @@
               <progress max="100" value="0" aria-label="载入进度"></progress>
               <div id="detail">首次加载需要一些时间</div>
             </div>
+            <div id="plan" hidden>
+              <select id="quality" aria-label="渲染画质"></select>
+              <button id="render"><img src="heart.svg" alt="" /><span>渲染全片</span></button>
+              <p id="note"></p>
+            </div>
+            <div id="options" hidden>
+              <button id="stop" hidden>暂停渲染</button>
+              <button id="clear" hidden>清除本机缓存</button>
+              <a href="?live=1">直接实时播放</a>
+            </div>
             <button id="start" hidden><img src="heart.svg" alt="" />开始观看</button>
             <div id="error" role="alert" hidden><span></span><button id="retry">重新加载</button></div>
           </div>
           <p class="warning">含频闪与恐怖画面，请酌情观看</p>
         </div>
-        <noscript>请启用 JavaScript 以观看实时演出。</noscript>
+        <noscript>请启用 JavaScript 以观看演出。</noscript>
       </section>
       <div id="controls" hidden>
         <input id="seek" type="range" min="0" step="0.01" value="0" aria-label="进度" />
@@ -84,6 +95,6 @@
         </div>
       </div>
     </main>
-    <script type="module" src="watch.js?v=2"></script>
+    <script type="module" src="watch.js?v=3"></script>
   </body>
 </html>
