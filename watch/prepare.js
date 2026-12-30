@@ -6,6 +6,48 @@ const movie = $('movie'), plan = $('plan'), loading = $('loading'), quality = $(
 const render = $('render'), stop = $('stop'), clear = $('clear'), note = $('note');
 const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 
+function offerDownload(state, url) {
+  for (const link of [$('save'), $('download')]) {
+    link.href = url;
+    link.download = 'GARDEN-' + state.width * 9 / 16 + 'p' + state.fps + '.mp4';
+    link.onclick = null;
+    link.hidden = false;
+  }
+}
+
+function offerPictures(store, state) {
+  let saving = false;
+  const status = $('exportStatus');
+  async function save(e) {
+    e.preventDefault();
+    if (saving) return;
+    saving = true;
+    const trigger = e.currentTarget;
+    status.hidden = false;
+    status.textContent = '正在准备保存…';
+    try {
+      const { pictureMovie } = await import('./save-pictures.js');
+      const file = await exclusive(() => pictureMovie(store, state, n => {
+        status.textContent = '正在合成视频 ' + n + '%';
+      }));
+      offerDownload(state, URL.createObjectURL(file));
+      status.textContent = '视频已生成。如未下载，请再点一次保存。';
+      trigger.click();
+    } catch (error) {
+      console.error(error);
+      status.textContent = '保存失败，请检查可用空间后重试。';
+    } finally {
+      saving = false;
+      setTimeout(() => { status.hidden = true; }, 5000);
+    }
+  }
+  for (const link of [$('save'), $('download')]) {
+    link.href = '#save';
+    link.onclick = save;
+    link.hidden = false;
+  }
+}
+
 function exclusive(task) {
   if (!navigator.locks) return task();
   return navigator.locks.request('garden-film', { ifAvailable: true }, lock => {
@@ -70,7 +112,8 @@ function progress({ phase, n, total, state }) {
   $('percent').value = percent + '%';
   document.querySelector('progress').value = percent;
   let detail = clock(frame / state.fps) + ' / ' + clock(Math.round(state.seconds));
-  if (phase === 'mux') detail = '合成进度 ' + Math.floor(100 * n / state.count) + '%';
+  if (phase === 'audio') detail = (n / 1e6).toFixed(1) + ' / ' + (total / 1e6).toFixed(1) + ' MB · 请保持页面在前台';
+  else if (phase === 'mux') detail = '合成进度 ' + Math.floor(100 * n / state.count) + '%';
   else if (phase === 'scene') detail += ' · 准备中 ' + clock(n) + '，请保持前台';
   else if (phase === 'programs') detail += ' · 着色器 ' + n + '/' + total;
   else if (phase === 'textures') detail += ' · 纹理 ' + Math.floor(100 * n / total) + '%';
@@ -101,19 +144,22 @@ export async function prepare(mobile, readyPictures) {
         const blob = await store.read('video');
         if (!blob?.size) throw Error('Missing cached film');
         const url = URL.createObjectURL(blob);
+        offerDownload(state, url);
         render.onclick = () => {
-          movie.hidden = false;
+          movie.hidden = $('deck').hidden = false;
           $('cover').hidden = true;
-          movie.src = url;
+          if (!movie.src || movie.error) movie.src = url;
+          $('deck').focus({ preventScroll: true });
           movie.play().catch(e => {
             if (e.name === 'AbortError') return;
-            movie.hidden = true;
+            movie.hidden = $('deck').hidden = true;
             $('cover').hidden = false;
             note.textContent = '未能播放，请再次点按。若仍失败，可清除缓存重新渲染。';
           });
         };
       } else {
         const cached = await pictures(store, state, $('film'));
+        offerPictures(store, state);
         render.onclick = readyPictures(cached);
       }
     } else {

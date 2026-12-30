@@ -138,7 +138,19 @@ async function localFilm(step) {
   movie.muted = true;
   button.click();
   await until(() => movie.currentTime > 0 && !movie.paused);
+  if (el('deck').hidden || !customElements.get('media-control-bar')) throw Error('Missing player controls');
+  for (const id of ['save', 'download']) {
+    const link = el(id);
+    if (link.hidden || link.href !== movie.src || link.download !== 'GARDEN-540p30.mp4') {
+      throw Error('Download should reuse the local film');
+    }
+  }
   movie.pause();
+  const rate = document.querySelector('media-playback-rate-button');
+  rate.click();
+  await until(() => movie.playbackRate !== 1);
+  document.querySelector('media-seek-forward-button').click();
+  await until(() => movie.currentTime >= 10);
   for (const t of [310, movie.duration - 0.2, 6, 499]) {
     movie.currentTime = t;
     await until(() => !movie.seeking && movie.readyState >= 2 && Math.abs(movie.currentTime - t) < 0.05);

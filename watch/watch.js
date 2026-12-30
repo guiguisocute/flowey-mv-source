@@ -1,3 +1,5 @@
+import 'media-chrome/dist/lang/zh-CN.js';
+import 'media-chrome';
 import { Player, duration } from './renderer.js';
 import { garden } from './garden.js';
 import { prepare } from './prepare.js';
@@ -30,6 +32,7 @@ function fail(error) {
   console.error(error);
   clearTimeout(playTimer);
   $('buffering').hidden = retryPlay.hidden = true;
+  if ($('deck')) $('deck').hidden = true;
   sound.pause();
   screen.classList.remove('idle');
   controls.hidden = waiting.hidden = $('loading').hidden = start.hidden = true;
@@ -141,9 +144,13 @@ function resume() {
   });
 }
 sound.onplaying = () => {
+  if (cachedDraw) running = true;
   clearTimeout(playTimer);
   $('buffering').hidden = true;
   player?.begin();
+};
+sound.onpause = () => {
+  if (cachedDraw) running = false;
 };
 function retryNativeAudio() {
   if (!cachedDraw || !sound.src.startsWith('blob:')) return false;
@@ -322,7 +329,8 @@ document.addEventListener('keydown', (e) => {
 });
 function startPlayback() {
   $('cover').hidden = start.hidden = true;
-  controls.hidden = false;
+  controls.hidden = !!cachedDraw;
+  if (cachedDraw) $('deck').hidden = false;
   setPlaying(true);
   volume();
   update();
@@ -337,9 +345,20 @@ async function boot() {
   });
   await new Promise(requestAnimationFrame);
   seek.max = duration;
-  if (new URLSearchParams(location.search).get('live') !== '1') {
+  const url = new URL(location.href);
+  // An edge may serve an older document during rollout. Refresh once.
+  if (!$('deck') && url.searchParams.get('shell') !== '4') {
+    url.searchParams.set('shell', '4');
+    location.replace(url);
+    return;
+  }
+  if ($('deck') && url.searchParams.get('live') !== '1') {
     return prepare(mobile, cached => {
       cachedDraw = cached.draw;
+      $('movie').removeAttribute('slot');
+      sound.slot = 'media';
+      $('deck').prepend(sound);
+      $('deck').classList.add('pictures');
       // Probe the local AAC while the play button is visible. WebKit ports
       // that reject blob audio can use the original range-enabled URL.
       sound.preload = 'metadata';
@@ -348,6 +367,7 @@ async function boot() {
       return startPlayback;
     });
   }
+  if ($('original')) $('original').hidden = true;
   const width = mobile ? 1280 : 1920;
   if (mobile) budget = 2;
   player = new Player(film, width);

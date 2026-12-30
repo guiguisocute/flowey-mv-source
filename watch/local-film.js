@@ -233,10 +233,25 @@ export async function renderFilm(store, choice, signal, report) {
   }
   let audio = await store.read('audio');
   if (!audio) {
-    report({ phase: 'audio', state });
-    const response = await fetch('mix.m4a', { signal });
+    const progress = n => report({ phase: 'audio', state, n, total: MIX_BYTES });
+    progress(0);
+    const response = await fetch('mix.m4a?v=' + version, { signal });
     if (!response.ok) throw Error('Audio download failed');
-    audio = await response.arrayBuffer();
+    // Pages may omit Content-Length. Use the build's exact mix size to
+    // report download progress and avoid caching a truncated response.
+    const data = new Uint8Array(MIX_BYTES);
+    const reader = response.body.getReader();
+    let offset = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (offset + value.length > data.length) throw Error('Wrong mix version');
+      data.set(value, offset);
+      offset += value.length;
+      progress(offset);
+    }
+    if (offset !== data.length) throw Error('Incomplete mix');
+    audio = data.buffer;
     await store.write('audio', audio);
   }
   signal.throwIfAborted();

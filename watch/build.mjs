@@ -153,9 +153,17 @@ if (!process.argv.includes('--prepare-only')) {
   const version = createHash('sha256').update('film-v1').update(engine.outputFiles[0].contents)
     .update(fs.readFileSync(path.join(output, 'stage.json')))
     .update(fs.readFileSync(path.join(output, 'mix.m4a'))).digest('hex');
+  const mixBytes = String(fs.statSync(path.join(output, 'mix.m4a')).size);
+  const notices = (...packages) => ({
+    js: packages.map(name =>
+      '/*! ' + name + '\n' + fs.readFileSync(path.join(here, 'node_modules', name, 'LICENSE'), 'utf8') + '\n*/'
+    ).join('\n'),
+  });
   await build({
     entryPoints: [path.join(here, 'watch.js')],
-    define: { FILM_VERSION: JSON.stringify(version) },
+    footer: notices('media-chrome', 'mediabunny'),
+    external: ['./save-pictures.js'],
+    define: { FILM_VERSION: JSON.stringify(version), MIX_BYTES: mixBytes },
     bundle: true,
     minify: true,
     format: 'esm',
@@ -163,8 +171,14 @@ if (!process.argv.includes('--prepare-only')) {
     outfile: path.join(output, 'watch.js'),
   });
   await build({
+    entryPoints: [path.join(here, 'save-pictures.js')],
+    footer: notices('mp4box'),
+    bundle: true, minify: true, format: 'esm', target: 'es2022',
+    outfile: path.join(output, 'save-pictures.js'),
+  });
+  await build({
     entryPoints: [path.join(here, '_worker.js')],
-    define: { MIX_BYTES: String(fs.statSync(path.join(output, 'mix.m4a')).size) },
+    define: { MIX_BYTES: mixBytes },
     format: 'esm',
     outfile: path.join(output, '_worker.js'),
   });

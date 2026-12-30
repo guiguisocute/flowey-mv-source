@@ -58,6 +58,127 @@ button:focus-visible {
 #film {
   touch-action: manipulation;
 }
+#deck {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  --media-control-height: 23px;
+  --media-control-padding: 10px;
+  --media-primary-color: #fffdf5;
+  --media-secondary-color: transparent;
+  --media-control-hover-background: #fff2;
+  --media-range-bar-color: var(--gold);
+  --media-range-thumb-background: var(--gold);
+  --media-font-family: var(--font);
+}
+#deck.pictures {
+  --media-background-color: transparent;
+}
+#deck.pictures media-pip-button,
+#deck.pictures media-airplay-button,
+media-pip-button[mediapipunavailable],
+media-volume-range[mediavolumeunavailable],
+media-airplay-button[mediaairplayunavailable],
+media-fullscreen-button[mediafullscreenunavailable] {
+  display: none;
+}
+#timeline, #toolbar {
+  width: 100%;
+  padding-inline: max(2vw, env(safe-area-inset-left)) max(2vw, env(safe-area-inset-right));
+}
+#timeline {
+  background: linear-gradient(transparent, #000c);
+  padding-top: 32px;
+}
+#toolbar {
+  align-items: center;
+  background: linear-gradient(#000c, #000e);
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+#toolbar media-time-display {
+  margin-right: auto;
+}
+#toolbar media-loop-button {
+  width: auto;
+  min-width: 0;
+  display: inline-flex;
+}
+#toolbar media-loop-button[medialoop] {
+  color: var(--gold);
+}
+#toolbar media-loop-button::part(checked-indicator) {
+  display: none;
+}
+#toolbar > * {
+  flex-shrink: 0;
+}
+#toolbar media-volume-range {
+  width: min(10vw, 116px);
+}
+#download {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--gold);
+  white-space: nowrap;
+  line-height: 1;
+  font-size: 14px;
+  text-decoration: none;
+}
+#download:hover {
+  background: #fff2;
+}
+#download svg {
+  width: 21px;
+  height: 21px;
+  fill: currentColor;
+}
+#original {
+  font-size: 13px;
+  color: #ded9ef;
+  text-decoration: none;
+  padding-block: 6px;
+}
+#original span {
+  margin-left: 6px;
+  color: #afa7c1;
+  font: 12px var(--font);
+}
+#original:hover, #options #save {
+  color: var(--gold);
+}
+@media (max-width: 760px) {
+  #deck {
+    --media-control-height: 21px;
+    --media-control-padding: 7px;
+    --media-font-size: 12px;
+  }
+  #download span, #toolbar media-volume-range {
+    display: none;
+  }
+  #download {
+    padding: 0 7px;
+  }
+}
+@media (max-width: 540px) {
+  #toolbar {
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+  }
+  #toolbar media-time-display {
+    order: -1;
+    width: 100%;
+    padding-inline: 8px;
+    justify-content: center;
+    --media-control-padding: 0;
+  }
+}
+@media (max-width: 374px) {
+  #toolbar media-loop-button { display: none; }
+}
 #cover {
   background: radial-gradient(ellipse at 50% 90%, #261533 0%, #0e091c 41%, #05040a 80%);
   display: grid;
@@ -285,8 +406,10 @@ progress::-moz-progress-bar {
 }
 #options {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 24px;
+  gap: 0 16px;
   margin-top: 4px;
   color: #c6bbcf;
   font-size: 13px;
@@ -333,6 +456,7 @@ progress::-moz-progress-bar {
 }
 #waiting,
 #buffering,
+#exportStatus,
 #resume {
   position: absolute;
   top: 45%;
@@ -342,6 +466,15 @@ progress::-moz-progress-bar {
   background: #05040ad9;
   color: var(--gold);
   white-space: nowrap;
+}
+#exportStatus {
+  z-index: 2;
+  top: 9%;
+  font-size: 13px;
+  pointer-events: none;
+  white-space: normal;
+  width: max-content;
+  max-width: 90%;
 }
 #resume {
   border: 2px solid currentColor;
@@ -504,6 +637,14 @@ input {
   }
   #options a, #options button {
     padding: 6px 0;
+  }
+  #original {
+    padding: 2px 0;
+    font-size: 12px;
+  }
+  .intro:has(#plan:not([hidden])) .warning, #original {
+    background: #0b0713d9;
+    padding-inline: 6px;
   }
   .intro:has(#plan:not([hidden])) .souls {
     display: none;
