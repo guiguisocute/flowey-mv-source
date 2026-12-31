@@ -1,3 +1,4 @@
+import { loadImage } from '../engine/images.js';
 import { E, bar as B, clamp, lerp, norm, sstep, hash, kick, spring, springs, rig, wander } from '../engine/anim.js';
 import { giant, FACE as PIC } from '../ui/giant.js';
 import { body, EYES, LOOPS, RINGS } from '../ui/body.js';
@@ -179,9 +180,7 @@ export const sizeAt = (t) =>
       );
 
 async function cubes(S) {
-  const im = new Image();
-  im.src = 'assets/fight/shots.png';
-  await im.decode();
+  const im = await loadImage('assets/fight/shots.png');
   const [sx, sy, w, h] = SHOTS.heart,
     cv = Object.assign(document.createElement('canvas'), { width: w, height: h }),
     g = cv.getContext('2d');

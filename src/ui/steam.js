@@ -1,3 +1,4 @@
+import { loadImage } from '../engine/images.js';
 import { FL } from './pix.js';
 import { table } from '../engine/swarm.js';
 import art from '../assets/sprites.json' with { type: 'json' };
@@ -197,9 +198,7 @@ export async function steam(S, { order = 0.3, other = [], name = 'UNDERTALE', li
   both.height = 21;
   const g = both.getContext('2d');
   for (const i of [0, 1]) {
-    const im = new Image();
-    im.src = `${FL}Overworld/spr_flowey_${i}.png`;
-    await im.decode();
+    const im = await loadImage(`${FL}Overworld/spr_flowey_${i}.png`);
     g.drawImage(im, 21 * i, 0);
   }
   const hero = S.add({

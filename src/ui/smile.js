@@ -1,3 +1,4 @@
+import { loadImage } from '../engine/images.js';
 const MID = [51.5, 29.5],
   WIDE = 1.284;
 
@@ -15,9 +16,7 @@ const far = (u) => 1 - Math.pow(1 - u, 1.7),
 let cells = null;
 async function drawing() {
   if (!cells) {
-    const im = new Image();
-    im.src = 'assets/giant/screens.png';
-    await im.decode();
+    const im = await loadImage('assets/giant/screens.png');
     const cv = document.createElement('canvas');
     cv.width = 100;
     cv.height = 106;

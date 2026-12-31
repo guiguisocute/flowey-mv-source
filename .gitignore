@@ -1,6 +1,10 @@
 /media/
 /output/
 /node_modules/
+/watch/node_modules/
+/watch/dist/
+/watch/dist-build-*/
+.wrangler/
 *.wav
 *.m4a
 *.mp3

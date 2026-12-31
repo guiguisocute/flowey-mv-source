@@ -1,3 +1,4 @@
+import { loadImage as load } from '../engine/images.js';
 import { swarm, field } from '../engine/swarm.js';
 import { DITHER } from './light.js';
 import { FL, HALL } from './pix.js';
@@ -14,12 +15,6 @@ export const JAW = [2, 4, 7, 10, 14],
 
 export const FACE = { none: 0, grin: 1, king: 2, king_: 3, mom: 4, mom_: 5, grin1: 6, jaw: 7 },
   SNOW = -1;
-const load = async (url) => {
-  const im = new Image();
-  im.src = url;
-  await im.decode();
-  return im;
-};
 
 export const PLACE = [CORNER[0] + MIDDLE[0] * PT, CORNER[1] + MIDDLE[1] * PT, PT];
 

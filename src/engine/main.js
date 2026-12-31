@@ -3,7 +3,7 @@ import { SECTIONS } from '../scenes/index.js';
 
 const width = Number(new URLSearchParams(location.search).get('width')) || 1920;
 const canvas = document.getElementById('cv');
-const stage = new Stage(canvas, width, (width * 9) / 16);
+export const stage = new Stage(canvas, width, (width * 9) / 16);
 let current;
 let scene;
 

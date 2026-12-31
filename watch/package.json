@@ -1,0 +1,18 @@
+{
+  "name": "garden-watch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "bundle": "node build.mjs --bundle-only",
+    "check": "node check.mjs",
+    "check:frames": "node check-frames.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0",
+    "media-chrome": "^4.19.5",
+    "mediabunny": "^1.66.8",
+    "mp4box": "^2.6.0",
+    "pngjs": "^7.0.0"
+  }
+}
